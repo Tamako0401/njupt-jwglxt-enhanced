@@ -1,3 +1,4 @@
+import './prototype-guard.js'
 import {sitePath,unrelatedVPN} from './site.js'
 
 import skin from './school.css'

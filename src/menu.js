@@ -133,8 +133,8 @@ export function scan(){
   return {items,missed:[...new Set(missed)],boxes:[...groups.keys()],groups:[...new Set(items.map(x=>x.group))]}
 }
 function blocked(n,box){
-  // The site logo and navigation toggle are page controls, not menu entries.
-  if(n.closest('.navbar-brand,.navbar-toggle'))return true
+  // The site logo, navigation toggle and the app settings icon are page controls, not menu entries.
+  if(n.closest('.navbar-brand,.navbar-toggle,#wdyy_szbtn'))return true
   if(n.closest('template,[inert],.disabled,[disabled],[aria-disabled=true],.divider,.dropdown-header'))return true
   for(let p=n;p&&p!==box;p=p.parentElement){
     if(p.matches('[hidden],.hide,.hidden')||p.style.display==='none')return true

@@ -31694,6 +31694,37 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
     }
   });
 
+  // src/prototype-guard.js
+  var guardTargets = [
+    [Array.prototype, ["some", "filter", "every", "indexOf", "lastIndexOf"]],
+    [String.prototype, ["trim", "replaceAll"]],
+    [Number.prototype, ["toFixed"]]
+  ];
+  var guardIsNative = /* @__PURE__ */ __name((fn) => {
+    try {
+      return /\{\s*\[native code\]\s*\}/.test(Function.prototype.toString.call(fn));
+    } catch {
+      return false;
+    }
+  }, "guardIsNative");
+  var guardMethods = [];
+  for (const [proto, names2] of guardTargets) for (const name2 of names2) {
+    const fn = proto[name2];
+    if (typeof fn === "function" && guardIsNative(fn)) guardMethods.push([proto, name2, fn]);
+  }
+  function guardRestore() {
+    for (const [proto, name2, fn] of guardMethods) if (proto[name2] !== fn) {
+      try {
+        Object.defineProperty(proto, name2, { value: fn, writable: true, configurable: true });
+      } catch {
+      }
+    }
+  }
+  __name(guardRestore, "guardRestore");
+  guardRestore();
+  document.addEventListener("DOMContentLoaded", guardRestore, true);
+  window.addEventListener("load", guardRestore, { once: true });
+
   // src/main.js
   init_site();
 
@@ -31840,7 +31871,7 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
   }
   __name(scan, "scan");
   function blocked(n, box) {
-    if (n.closest(".navbar-brand,.navbar-toggle")) return true;
+    if (n.closest(".navbar-brand,.navbar-toggle,#wdyy_szbtn")) return true;
     if (n.closest("template,[inert],.disabled,[disabled],[aria-disabled=true],.divider,.dropdown-header")) return true;
     for (let p2 = n; p2 && p2 !== box; p2 = p2.parentElement) {
       if (p2.matches("[hidden],.hide,.hidden") || p2.style.display === "none") return true;
