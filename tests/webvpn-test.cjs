@@ -6,6 +6,8 @@ const js=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
 const root='https://vpn.njupt.edu.cn:8443/http/webvpn35f994eca13c99939dc072124de9e7e8d058298921ede2bb096b0d45fab5cbe1'
 const {origin,pathname:base}=new URL(root)
 const menu='/xtgl/index_initMenu.html'
+const loginPath='/xtgl/login_slogin.html'
+const logoutPath='/xtgl/login_logout.html'
 const score='/cjcx/cjcx_cxDgXscj.html'
 const weekly='/kbcx/xskbcxZccx_cxXskbcxIndex.html'
 const personal='/kbcx/xskbcx_cxXskbcxIndex.html'
@@ -18,6 +20,7 @@ for(const url of ignored)assert(!include.test(url))
 const home=links=>'<!doctype html><html lang="zh"><head><title>教务管理系统</title></head><body><nav><ul class="navbar-nav"><li><a class="dropdown-toggle">信息查询</a><ul class="dropdown-menu">'+links+'</ul></li></ul></nav></body></html>'
 const link=(name,path)=>'<li><a href="'+path+'">'+name+'</a></li>'
 const gradesMenu=home('<li><a onclick="clickMenu(\'N42\',\''+base+score+'?test=1\',\'学生成绩查询\')">学生成绩查询</a></li>')
+const loginHTML='<!doctype html><html lang="zh-CN"><head><title>教学管理信息服务平台</title></head><body style="background:#fafafa; display: none;"><div class="container container_1170"><div class="row sl_log_top"><div class="col-sm-8 logo_1"><span id="xtmc">南京邮电大学教务管理系统</span></div></div><div class="row sl_log_bor4"><div class="col-sm-8 hidden-xs sl_log_lf slideShow"><img class="img-responsive" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div><div class="col-sm-4 sl_log_rt"><form class="form-horizontal" role="form" action="'+base+loginPath+'" method="post"><div class="tab-content"><div id="home" class="tab-pane in active"><h5>用户登录</h5><p style="display: none;" id="tips" class="bg_danger sl_danger"></p><div class="form-group"><div class="input-group"><div class="input-group-addon"></div><input type="text" class="form-control" name="yhm" id="yhm" placeholder="用户名"></div></div><div class="form-group"><div class="input-group"><div class="input-group-addon"></div><input type="password" name="mm" id="hidMm" style="display:none"><input type="text" class="form-control" name="mm" id="mm" placeholder="密码"></div></div><div class="form-group"><button type="button" class="btn btn-primary btn-block" id="dl">登 录</button></div></div></div></form></div></div></div><div id="footerID" class="footer"><p>版权所有 正方软件股份有限公司</p></div></body></html>'
 ;(async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)})
  try{
@@ -30,17 +33,26 @@ const gradesMenu=home('<li><a onclick="clickMenu(\'N42\',\''+base+score+'?test=1
    const url=new URL(r.request().url())
    requests.push(url)
    const path=url.pathname.slice(base.length)
-   const body=path==='/profile'?profile:path==='/courses'?course():path===score?grades(false):path===menu||!path?dashboard:'<html><title>教务信息</title><body>示例</body></html>'
+   const body=path==='/profile'?profile:path==='/courses'?course():path===score?grades(false):path===loginPath?loginHTML:path===menu||!path?dashboard:'<html><title>教务信息</title><body>示例</body></html>'
    return r.fulfill({contentType:'text/html; charset=utf-8',body})
   })
   const load=async url=>{
    await p.goto(url)
    await p.addScriptTag({content:js})
   }
-  for(const url of [...ignored,root+'/xtgl/login_slogin.html']){
+  for(const url of [...ignored,root+logoutPath]){
    await load(url)
    assert.equal(await p.locator('#njupt-miuix').count(),0)
   }
+  requests.length=0
+  await load(root+loginPath)
+  await p.locator('#njupt-miuix .ny-login-brand').waitFor()
+  assert.equal(await p.locator('html').getAttribute('data-nylogin'),'')
+  assert.equal(await p.locator('#njupt-miuix .conn-badge').innerText(),'WebVPN 教务通道')
+  assert.equal(await p.locator('dialog').count(),0)
+  assert(await p.locator('#yhm').isVisible())
+  assert(await p.locator('#dl').isVisible())
+  assert.equal(requests.filter(u=>u.protocol.startsWith('http')).length,1)
   requests.length=0
   await load(root)
   await p.getByText('我已知晓').click()
@@ -70,6 +82,6 @@ const gradesMenu=home('<li><a onclick="clickMenu(\'N42\',\''+base+score+'?test=1
   assert(requests.some(u=>u.pathname===base+score&&u.searchParams.get('gnmkdm')==='N42'&&u.searchParams.get('test')==='1'))
   assert(requests.every(u=>u.origin===origin&&(u.pathname===base||u.pathname.startsWith(base+'/'))&&!u.pathname.includes(base+base)),requests.map(u=>u.href))
   assert.deepEqual(errors,[])
-  console.log('PASS WebVPN scope, login exclusion, homepage, in-page tabs, weekly and personal schedule, GPA only in grade tab')
+  console.log('PASS WebVPN scope, WebVPN login theme, homepage, in-page tabs, weekly and personal schedule, GPA only in grade tab')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

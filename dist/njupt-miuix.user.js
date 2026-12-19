@@ -27271,6 +27271,863 @@ Component that was made reactive: `,
     }
   });
 
+  // src/login.css
+  var login_default;
+  var init_login = __esm({
+    "src/login.css"() {
+      login_default = `@media screen {
+html[data-nymx=on][data-nylogin]{
+ --ny-login-paper:#f5f6f9;
+ --ny-login-glow-a:#dceaff80;
+ --ny-login-glow-b:#e6eeff66;
+ --ny-login-card:#ffffff;
+ --ny-login-card-line:transparent;
+ --ny-login-card-shadow:0 18px 52px #14264410,0 2px 10px #14264406;
+ --ny-login-ink:#181b22;
+ --ny-login-sub:#68727f;
+ --ny-login-primary:#3482ff;
+ --ny-login-primary-hover:#2272f2;
+ --ny-login-accent:#166be8;
+ --ny-login-tint:#e6f0ff;
+ --ny-login-field:#f0f2f7;
+ --ny-login-field-hover:#e9edf5;
+ --ny-login-field-focus:#ffffff;
+ --ny-login-placeholder:#949eae;
+ --ny-login-icon:#7c8799;
+ --ny-login-ring:#3482ff29;
+ --ny-login-btn-shadow:#3482ff33;
+ --ny-login-disabled-bg:#c2d9ff;
+ --ny-login-disabled-fg:#ffffff;
+ --ny-login-err-bg:#fdf1f1;
+ --ny-login-err-fg:#d63638;
+ --ny-login-note-bg:#f2f5fb;
+ --ny-login-line:#e6eaf2;
+ background:var(--ny-login-paper)!important;
+ color-scheme:light;
+ min-height:100%;
+ height:auto!important
+}
+@media (prefers-color-scheme:dark){
+ html[data-nymx=on][data-nylogin]{
+  --ny-login-paper:#121316;
+  --ny-login-glow-a:#1f386147;
+  --ny-login-glow-b:#192b4938;
+  --ny-login-card:#1f2127;
+  --ny-login-card-line:#2d3039;
+  --ny-login-card-shadow:0 24px 64px #0000006b;
+  --ny-login-ink:#f4f6fb;
+  --ny-login-sub:#a5aebc;
+  --ny-login-primary:#277af7;
+  --ny-login-primary-hover:#3b87fa;
+  --ny-login-accent:#7eb3ff;
+  --ny-login-tint:#223654;
+  --ny-login-field:#2b2e37;
+  --ny-login-field-hover:#323641;
+  --ny-login-field-focus:#252830;
+  --ny-login-placeholder:#7d8696;
+  --ny-login-icon:#8d96a6;
+  --ny-login-ring:#4788ff3b;
+  --ny-login-btn-shadow:#1967e23d;
+  --ny-login-disabled-bg:#253e64;
+  --ny-login-disabled-fg:#6f829e;
+  --ny-login-err-bg:#381a1d;
+  --ny-login-err-fg:#ff9da0;
+  --ny-login-note-bg:#282b34;
+  --ny-login-line:#333742;
+  color-scheme:dark
+ }
+}
+html[data-nymx=on][data-nylogin]:not([data-ny-zfapp]) body{
+ display:block!important
+}
+html[data-nymx=on][data-nylogin] body{
+ margin:0!important;
+ padding:0!important;
+ width:100%!important;
+ min-height:100vh!important;
+ min-height:100dvh!important;
+ background:radial-gradient(640px circle at 14% 16%,var(--ny-login-glow-a),transparent 66%),
+  radial-gradient(560px circle at 86% 84%,var(--ny-login-glow-b),transparent 66%),
+  var(--ny-login-paper)!important;
+ color:var(--ny-login-ink)!important;
+ font:15px/1.55 "MiSans","HarmonyOS Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif!important;
+ overflow-x:hidden!important
+}
+html[data-nymx=on][data-nylogin][data-ny-login-shell=flow] body{
+ display:flex!important;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ padding:24px 16px!important;
+ box-sizing:border-box
+}
+html[data-nymx=on][data-nylogin] #njupt-miuix{
+ height:100%!important
+}
+html[data-nymx=on][data-nylogin][data-ny-login-shell=flow] :is(#njupt-miuix,body>.container,body>.container_1170){
+ width:min(460px,100%)!important;
+ background:var(--ny-login-card)!important
+}
+html[data-nymx=on][data-nylogin][data-ny-login-shell=flow] #njupt-miuix{
+ height:auto!important;
+ border-radius:28px 28px 0 0!important;
+ padding:10px 10px 0!important;
+ box-sizing:border-box
+}
+html[data-nymx=on][data-nylogin][data-ny-login-shell=flow] :is(body>.container,body>.container_1170){
+ border-radius:0 0 28px 28px!important;
+ box-shadow:var(--ny-login-card-shadow)!important
+}
+html[data-nymx=on][data-nylogin] body :is(.container,.container_1170){
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ margin:0!important;
+ padding:34px 32px!important;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ box-sizing:border-box!important;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ min-height:100%
+}
+html[data-nymx=on][data-nylogin] body .sl_log_top .logo_1,
+html[data-nymx=on][data-nylogin] body .sl_log_lf{
+ display:none!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_top:not(:has(button,.btn-lang,.text-right a)){
+ display:none!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_top{
+ margin:0 0 14px!important;
+ padding:0!important;
+ display:flex;
+ justify-content:flex-end;
+ align-items:center
+}
+html[data-nymx=on][data-nylogin] body .sl_log_top::before,
+html[data-nymx=on][data-nylogin] body .sl_log_top::after,
+html[data-nymx=on][data-nylogin] body .sl_log_bor4::before,
+html[data-nymx=on][data-nylogin] body .sl_log_bor4::after,
+html[data-nymx=on][data-nylogin] body .sl_log_rt .form-group::before,
+html[data-nymx=on][data-nylogin] body .sl_log_rt .form-group::after{
+ content:none!important;
+ display:none!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_top .text-right{
+ width:auto!important;
+ float:none!important;
+ padding:0!important;
+ display:inline-flex;
+ gap:4px;
+ background:var(--ny-login-field);
+ padding:4px!important;
+ border-radius:13px
+}
+html[data-nymx=on][data-nylogin] body button.btn-lang{
+ width:auto!important;
+ min-width:56px;
+ height:30px!important;
+ padding:0 12px!important;
+ border:0!important;
+ border-radius:10px!important;
+ font-size:13px!important;
+ font-weight:550!important;
+ background:transparent!important;
+ color:var(--ny-login-sub)!important;
+ box-shadow:none!important;
+ cursor:pointer;
+ transition:background-color .15s,color .15s
+}
+html[data-nymx=on][data-nylogin] body button.btn-lang.btn-lang-enabled{
+ background:var(--ny-login-card)!important;
+ color:var(--ny-login-accent)!important;
+ font-weight:650!important;
+ box-shadow:0 2px 6px #121e3614!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_bor4{
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ margin:0!important;
+ padding:0!important;
+ display:block!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt{
+ width:100%!important;
+ max-width:none!important;
+ float:none!important;
+ margin:0!important;
+ padding:0!important;
+ position:relative;
+ background:transparent!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt form{
+ background:transparent!important;
+ padding:0!important;
+ margin:0!important;
+ border:0!important;
+ box-shadow:none!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .tab-content{
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ padding:0!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #home>h5{
+ margin:0 0 22px!important;
+ padding:0!important;
+ font:650 23px/1.32 "MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif!important;
+ letter-spacing:-.3px;
+ color:var(--ny-login-ink)!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .nav-tabs{
+ display:flex!important;
+ gap:4px;
+ margin:0 0 22px!important;
+ padding:4px!important;
+ border:0!important;
+ border-radius:16px!important;
+ background:var(--ny-login-field)!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .nav-tabs>li{
+ flex:1 1 0;
+ float:none!important;
+ margin:0!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .nav-tabs>li>a{
+ display:flex!important;
+ align-items:center;
+ justify-content:center;
+ margin:0!important;
+ padding:10px 14px!important;
+ border:0!important;
+ border-radius:12px!important;
+ background:transparent!important;
+ color:var(--ny-login-sub)!important;
+ font-size:14px!important;
+ font-weight:550!important;
+ text-decoration:none!important;
+ transition:background-color .16s,color .16s
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .nav-tabs>li>a h5{
+ margin:0!important;
+ font:inherit!important;
+ color:inherit!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .nav-tabs>li.active>a{
+ background:var(--ny-login-card)!important;
+ color:var(--ny-login-ink)!important;
+ font-weight:650!important;
+ box-shadow:0 2px 8px #101f3814!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #tips:is([hidden],.hidden,.hide,:empty,[style*="display: none"],[style*="display:none"]){
+ display:none!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #tips:not([hidden],.hidden,.hide,:empty,[style*="display: none"],[style*="display:none"]){
+ display:flex!important;
+ align-items:flex-start;
+ gap:10px;
+ margin:0 0 16px!important;
+ padding:12px 15px!important;
+ border:0!important;
+ border-radius:16px!important;
+ background:var(--ny-login-err-bg)!important;
+ color:var(--ny-login-err-fg)!important;
+ font-size:14px!important;
+ font-weight:500!important;
+ line-height:1.5!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #tips .glyphicon{
+ display:none!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #tips::before{
+ content:"!";
+ flex:0 0 19px;
+ width:19px;
+ height:19px;
+ margin-top:1px;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ background:var(--ny-login-err-fg);
+ color:var(--ny-login-card);
+ font:700 12px/1 system-ui,sans-serif
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .form-group{
+ margin:0 0 14px!important;
+ padding:0!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .input-group{
+ display:flex!important;
+ align-items:center!important;
+ width:100%!important;
+ min-height:52px!important;
+ padding:0 16px!important;
+ gap:12px;
+ border-radius:16px!important;
+ background:var(--ny-login-field)!important;
+ border:1.5px solid transparent!important;
+ box-shadow:none!important;
+ box-sizing:border-box!important;
+ transition:background-color .16s,border-color .16s,box-shadow .16s
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .input-group:hover{
+ background:var(--ny-login-field-hover)!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .input-group:focus-within{
+ background:var(--ny-login-field-focus)!important;
+ border-color:var(--ny-login-primary)!important;
+ box-shadow:0 0 0 3px var(--ny-login-ring)!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .input-group:has(#yhm,#mm)>.input-group-addon{
+ display:inline-flex!important;
+ align-items:center;
+ justify-content:center;
+ flex:0 0 20px;
+ width:20px!important;
+ height:20px!important;
+ padding:0!important;
+ margin:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ color:var(--ny-login-icon)!important;
+ transition:color .16s
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .input-group:focus-within:has(#yhm,#mm)>.input-group-addon{
+ color:var(--ny-login-primary)!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .input-group:has(#yhm,#mm)>.input-group-addon img{
+ display:none!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .input-group:has(#yhm,#mm)>.input-group-addon::before{
+ content:"";
+ display:block;
+ width:20px;
+ height:20px;
+ background-color:currentColor;
+ -webkit-mask-repeat:no-repeat;
+ mask-repeat:no-repeat;
+ -webkit-mask-position:center;
+ mask-position:center;
+ -webkit-mask-size:20px 20px;
+ mask-size:20px 20px
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .input-group:has(#yhm)>.input-group-addon::before{
+ -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.5 20c0-4 3.2-6 7.5-6s7.5 2 7.5 6'/%3E%3C/svg%3E");
+ mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.5 20c0-4 3.2-6 7.5-6s7.5 2 7.5 6'/%3E%3C/svg%3E")
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .input-group:has(#mm)>.input-group-addon::before{
+ -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='3'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3Ccircle cx='12' cy='15.5' r='1.2' fill='black'/%3E%3C/svg%3E");
+ mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='3'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3Ccircle cx='12' cy='15.5' r='1.2' fill='black'/%3E%3C/svg%3E")
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .input-group input.form-control{
+ flex:1 1 auto!important;
+ width:1%!important;
+ min-width:0!important;
+ height:48px!important;
+ min-height:48px!important;
+ padding:0!important;
+ margin:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ outline:none!important;
+ color:var(--ny-login-ink)!important;
+ caret-color:var(--ny-login-primary)!important;
+ font-size:16px!important;
+ font-weight:450!important;
+ line-height:1.3!important;
+ float:none!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt input.form-control:not(.input-group *){
+ width:100%!important;
+ height:50px!important;
+ min-height:50px!important;
+ padding:0 16px!important;
+ border-radius:16px!important;
+ background:var(--ny-login-field)!important;
+ border:1.5px solid transparent!important;
+ box-shadow:none!important;
+ outline:none!important;
+ color:var(--ny-login-ink)!important;
+ caret-color:var(--ny-login-primary)!important;
+ font-size:16px!important;
+ box-sizing:border-box!important;
+ transition:background-color .16s,border-color .16s,box-shadow .16s
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt input.form-control:not(.input-group *):focus{
+ background:var(--ny-login-field-focus)!important;
+ border-color:var(--ny-login-primary)!important;
+ box-shadow:0 0 0 3px var(--ny-login-ring)!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt input.form-control::placeholder{
+ color:var(--ny-login-placeholder)!important;
+ opacity:1!important;
+ font-weight:400
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt input.form-control:-webkit-autofill{
+ -webkit-box-shadow:0 0 0 40px var(--ny-login-field) inset!important;
+ -webkit-text-fill-color:var(--ny-login-ink)!important;
+ caret-color:var(--ny-login-ink)!important;
+ border-radius:10px
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt .input-group:focus-within input.form-control:-webkit-autofill{
+ -webkit-box-shadow:0 0 0 40px var(--ny-login-field-focus) inset!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #yzmDiv .input-group{
+ padding-right:6px!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #yzmDiv .input-group-addon{
+ padding:0!important;
+ border:0!important;
+ background:transparent!important;
+ width:auto!important;
+ flex:0 0 auto
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #yzmPic{
+ height:40px!important;
+ width:auto!important;
+ max-width:136px;
+ border-radius:11px!important;
+ cursor:pointer;
+ display:block;
+ object-fit:contain;
+ background:#fff
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #dl{
+ display:inline-flex!important;
+ align-items:center;
+ justify-content:center;
+ width:100%!important;
+ height:50px!important;
+ min-height:50px!important;
+ margin-top:6px!important;
+ padding:0 20px!important;
+ border:0!important;
+ border-radius:16px!important;
+ background:var(--ny-login-primary)!important;
+ color:#ffffff!important;
+ font-size:16px!important;
+ font-weight:600!important;
+ letter-spacing:.5px;
+ box-shadow:0 6px 18px var(--ny-login-btn-shadow)!important;
+ cursor:pointer;
+ user-select:none;
+ -webkit-tap-highlight-color:transparent;
+ transition:transform .14s cubic-bezier(.2,.8,.2,1),background-color .16s,box-shadow .16s
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #dl:not(:disabled):hover{
+ background:var(--ny-login-primary-hover)!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #dl:not(:disabled):active{
+ transform:scale(.984)
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #dl:focus-visible{
+ outline:2px solid var(--ny-login-primary)!important;
+ outline-offset:3px!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #dl:is(:disabled,[disabled]){
+ background:var(--ny-login-disabled-bg)!important;
+ color:var(--ny-login-disabled-fg)!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+ cursor:not-allowed!important;
+ transform:none;
+ transition:none
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #tysfyzdl{
+ display:inline-flex!important;
+ align-items:center;
+ justify-content:center;
+ width:100%!important;
+ min-height:48px!important;
+ padding:0 18px!important;
+ border:0!important;
+ border-radius:16px!important;
+ background:var(--ny-login-tint)!important;
+ color:var(--ny-login-accent)!important;
+ font-size:15px!important;
+ font-weight:600!important;
+ box-shadow:none!important;
+ cursor:pointer;
+ transition:filter .15s,transform .14s
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #tysfyzdl:hover{
+ filter:brightness(.96)
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #tysfyzdl:active{
+ transform:scale(.986)
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt a:not(.nav-tabs a,.btn){
+ color:var(--ny-login-accent)!important;
+ font-size:13.5px;
+ font-weight:500;
+ text-decoration:none
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt a:not(.nav-tabs a,.btn):hover{
+ text-decoration:underline
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #dlktsxx{
+ margin-top:14px!important;
+ padding:12px 14px!important;
+ border-radius:14px!important;
+ background:var(--ny-login-note-bg)!important;
+ color:var(--ny-login-sub)!important;
+ border:0!important;
+ font-size:13px!important;
+ line-height:1.6!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt :is(#profile,#qcodepc){
+ text-align:center;
+ color:var(--ny-login-sub)
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt :is(#qrcode,#qrcodeerror,#qrcode-img img){
+ width:196px!important;
+ height:196px!important;
+ padding:10px!important;
+ margin:8px auto 12px!important;
+ border-radius:20px!important;
+ border:1px solid var(--ny-login-line)!important;
+ background:#ffffff!important;
+ object-fit:contain
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt :is(.tipsqrcode,#qcodepc>span,#qcodepc>p){
+ color:var(--ny-login-sub)!important;
+ font-size:13.5px!important;
+ line-height:1.6!important
+}
+html[data-nymx=on][data-nylogin] body .sl_log_rt #qcodepc>p{
+ color:var(--ny-login-ink)!important;
+ font-size:18px!important;
+ font-weight:650!important;
+ margin:0 0 12px!important
+}
+html[data-nymx=on][data-nylogin] body :is(#footerID,.footer,.footer_jw){
+ margin:0!important;
+ padding:0 12px!important;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ text-align:center!important;
+ color:var(--ny-login-sub)!important;
+ font-size:12px!important;
+ line-height:1.6!important;
+ opacity:.78
+}
+html[data-nymx=on][data-nylogin] body :is(#footerID,.footer,.footer_jw) :is(p,span,a){
+ margin:0!important;
+ color:inherit!important;
+ font-size:inherit!important
+}
+html[data-nymx=on][data-nylogin] body .modal[data-ny-dialog]:not([data-ny-notice]) .modal-dialog{
+ width:min(540px,calc(100vw - 32px))!important
+}
+html[data-nymx=on][data-nylogin] body .modal[data-ny-dialog]:not([data-ny-notice]) .modal-content{
+ background:var(--ny-login-card)!important;
+ color:var(--ny-login-ink)!important;
+ border:1px solid var(--ny-login-card-line)!important;
+ border-radius:26px!important;
+ box-shadow:0 24px 72px #09132445!important
+}
+html[data-nymx=on][data-nylogin] body .modal[data-ny-dialog]:not([data-ny-notice]) .modal-header{
+ background:var(--ny-login-card)!important;
+ color:var(--ny-login-ink)!important;
+ border-bottom:1px solid var(--ny-login-line)!important
+}
+html[data-nymx=on][data-nylogin] body .modal[data-ny-dialog]:not([data-ny-notice]) .modal-title{
+ color:var(--ny-login-ink)!important;
+ margin:0!important;
+ font-size:18px!important;
+ font-weight:650!important
+}
+html[data-nymx=on][data-nylogin] body .modal[data-ny-dialog]:not([data-ny-notice]) .modal-body{
+ padding:18px 22px 22px!important;
+ color:var(--ny-login-ink)!important;
+ font-size:15px!important;
+ line-height:1.65!important
+}
+html[data-nymx=on][data-nylogin] body .modal[data-ny-dialog]:not([data-ny-notice]) .modal-footer{
+ background:var(--ny-login-card)!important;
+ border-top:1px solid var(--ny-login-line)!important;
+ padding:14px 20px!important
+}
+html[data-nymx=on][data-nylogin] body [data-ny-dialog] button.ny-dismiss{
+ background:var(--ny-login-field)!important;
+ color:var(--ny-login-ink)!important
+}
+@media (max-width:820px){
+ html[data-nymx=on][data-nylogin] body :is(.container,.container_1170){
+  padding:20px 18px 22px!important
+ }
+ html[data-nymx=on][data-nylogin] body .sl_log_rt #home>h5{
+  font-size:20px!important;
+  margin-bottom:18px!important
+ }
+}
+@media (prefers-reduced-motion:reduce){
+ html[data-nymx=on][data-nylogin] *{
+  transition:none!important
+ }
+}
+}
+`;
+    }
+  });
+
+  // src/login.js
+  var login_exports = {};
+  __export(login_exports, {
+    mountLogin: () => mountLogin
+  });
+  function readSchoolTitle() {
+    const raw = (document.getElementById("xtmc")?.textContent || document.title || "").replace(/\s+/g, " ").trim();
+    return raw || "南京邮电大学教务管理系统";
+  }
+  function mountLogin({ root, host }) {
+    const page2 = document.documentElement;
+    page2.dataset.nylogin = "";
+    if (document.getElementById("ydappsfbldlzt")?.value === "1" && /zfsoft/i.test(navigator.userAgent)) {
+      page2.dataset.nyZfapp = "";
+    } else {
+      page2.removeAttribute("data-ny-zfapp");
+    }
+    const pageStyle = document.createElement("style");
+    pageStyle.textContent = login_default;
+    (document.head || page2).appendChild(pageStyle);
+    const body2 = document.body;
+    const priorFocus = document.activeElement;
+    const slotFor = /* @__PURE__ */ __name((n) => {
+      if (n === host) return "brand";
+      if (n.matches(modal)) return "overlays";
+      if (n.matches(footerSelector)) return "footer";
+      return "";
+    }, "slotFor");
+    function assign(n) {
+      if (n.nodeType !== 1 || n.matches(ignore)) return;
+      const slot = slotFor(n);
+      if (slot && n.slot !== slot) n.slot = slot;
+      else if (!slot && n.hasAttribute("slot")) n.removeAttribute("slot");
+    }
+    __name(assign, "assign");
+    if (!body2.shadowRoot && body2.attachShadow) {
+      try {
+        const shell = body2.attachShadow({ mode: "open" });
+        const local = document.createElement("style");
+        local.textContent = shellCSS;
+        const stage = document.createElement("div");
+        stage.className = "ny-login-stage";
+        const card = document.createElement("div");
+        card.className = "ny-login-card";
+        const aside = document.createElement("div");
+        aside.className = "ny-login-aside";
+        const brandSlot = document.createElement("slot");
+        brandSlot.name = "brand";
+        aside.appendChild(brandSlot);
+        const main = document.createElement("div");
+        main.className = "ny-login-main";
+        main.appendChild(document.createElement("slot"));
+        card.append(aside, main);
+        const foot = document.createElement("div");
+        foot.className = "ny-login-foot";
+        const footerSlot = document.createElement("slot");
+        footerSlot.name = "footer";
+        foot.appendChild(footerSlot);
+        stage.append(card, foot);
+        const overlays = document.createElement("slot");
+        overlays.name = "overlays";
+        shell.append(local, stage, overlays);
+        for (const n of body2.children) assign(n);
+      } catch {
+        page2.dataset.nyLoginShell = "flow";
+      }
+    } else {
+      page2.dataset.nyLoginShell = "flow";
+    }
+    if (priorFocus && priorFocus !== body2 && priorFocus.isConnected && document.activeElement !== priorFocus) {
+      try {
+        priorFocus.focus({ preventScroll: true });
+      } catch {
+      }
+    }
+    const slotObserver = new MutationObserver((changes) => {
+      for (const r of changes) {
+        if (r.type === "attributes") {
+          if (r.target.parentElement === body2) assign(r.target);
+        } else {
+          for (const n of r.addedNodes) if (n.nodeType === 1 && n.parentElement === body2) assign(n);
+        }
+      }
+    });
+    slotObserver.observe(body2, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "role"] });
+    const shadowStyle = document.createElement("style");
+    shadowStyle.textContent = miuix_vue_default.replaceAll(":root", ":host") + "\n" + brandCSS;
+    const target = document.createElement("div");
+    root.append(shadowStyle, target);
+    const dark = matchMedia("(prefers-color-scheme: dark)");
+    const isDark = ref(dark.matches);
+    dark.addEventListener("change", (e) => {
+      isDark.value = e.matches;
+    });
+    const heading3 = ref(readSchoolTitle());
+    const xtmc = document.getElementById("xtmc");
+    if (xtmc) {
+      const titleObserver = new MutationObserver(() => {
+        heading3.value = readSchoolTitle();
+      });
+      titleObserver.observe(xtmc, { childList: true, subtree: true, characterData: true });
+    }
+    window.addEventListener("load", () => {
+      heading3.value = readSchoolTitle();
+    }, { once: true });
+    const connection = location.hostname === "vpn.njupt.edu.cn" ? "WebVPN 教务通道" : location.hostname === "jwglxt.njupt.edu.cn" ? "校内教务直连" : "教务系统登录";
+    createApp({
+      render() {
+        return h("div", { class: ["ny-login-brand", { "m-theme-dark": isDark.value }] }, [
+          h("div", { class: "brand-top" }, [
+            h("div", { class: "brand-head" }, [
+              h("i", { class: "brand-mark" }, icon("cap", 25)),
+              h("div", { class: "brand-title" }, [
+                h("strong", "南邮教务 · Miuix"),
+                h("small", "南京邮电大学")
+              ])
+            ]),
+            h("div", { class: "brand-hero" }, [
+              h("h1", heading3.value),
+              h("p", "使用教务系统账号登录；首次使用请按学校要求初始化密码，也可通过智慧校园统一身份认证进入。")
+            ])
+          ]),
+          h("div", { class: "brand-features" }, features.map(
+            ([glyph, name2, desc]) => h("div", { class: "feature", key: name2 }, [
+              h("i", { class: glyph }, icon(glyph, 19)),
+              h("div", [h("b", name2), h("span", desc)])
+            ])
+          )),
+          h("div", { class: "brand-meta" }, [
+            h("span", { class: "conn-badge" }, connection),
+            h("span", { class: "safe-note" }, "原表单加密直连 · 脚本不读取密码")
+          ])
+        ]);
+      }
+    }).mount(target);
+  }
+  var modal, ignore, footerSelector, shellCSS, brandCSS, features;
+  var init_login2 = __esm({
+    "src/login.js"() {
+      init_vue_runtime_esm_bundler();
+      init_panel2();
+      init_login();
+      modal = ".modal,.ui-dialog,.modal-backdrop,.ui-widget-overlay,.layui-layer,.layui-layer-shade,.bootbox,.popover,.dropdown-menu,.datepicker,.select2-container--open,.sweet-alert,.sweet-overlay,.swal2-container,.swal-overlay,.jconfirm,[role=alertdialog],[role=dialog],dialog,.toast,.alert,.tooltip,.layui-laydate,.ui-datepicker,.dropdown-backdrop";
+      ignore = "script,style,link,meta,noscript,template,input[type=hidden]";
+      footerSelector = "#footerID,.footer,.footer_jw,.footer_index";
+      shellCSS = `
+:host{display:block;min-height:100vh;min-height:100dvh;box-sizing:border-box}
+.ny-login-stage{
+ min-height:100vh;min-height:100dvh;width:100%;box-sizing:border-box;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:18px;padding:clamp(16px,3.6vh,40px) clamp(14px,4vw,44px)
+}
+.ny-login-card{
+ width:min(880px,100%);box-sizing:border-box;padding:12px;border-radius:32px;
+ background:var(--ny-login-card,#fff);border:1px solid var(--ny-login-card-line,transparent);
+ box-shadow:var(--ny-login-card-shadow,0 18px 52px #14264410);
+ display:grid;grid-template-columns:minmax(280px,1.06fr) minmax(300px,1fr);
+ align-items:stretch;gap:8px
+}
+.ny-login-aside,.ny-login-main{min-width:0;display:flex;flex-direction:column}
+.ny-login-main{justify-content:center}
+.ny-login-foot{width:min(880px,100%)}
+@media(max-width:820px){
+ .ny-login-stage{padding:14px 12px 20px;gap:14px}
+ .ny-login-card{grid-template-columns:minmax(0,1fr);width:min(440px,100%);padding:10px;border-radius:28px;gap:2px}
+ .ny-login-foot{width:min(440px,100%)}
+}
+`;
+      brandCSS = `
+:host{all:initial;display:block;height:100%}
+*{box-sizing:border-box}
+.ny-login-brand{
+ --brand-bg:linear-gradient(155deg,#eaf2ff 0%,#f4f7fd 100%);
+ --brand-ink:#181b22;
+ --brand-sub:#5e697a;
+ --brand-accent:#166be8;
+ --brand-pill:#ffffffb8;
+ --brand-pill-line:#ffffffcc;
+ --brand-dot:#12a16b;
+ height:100%;border-radius:22px;padding:32px 30px;background:var(--brand-bg);color:var(--brand-ink);
+ font:14px/1.55 "MiSans","HarmonyOS Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+ display:flex;flex-direction:column;justify-content:space-between;gap:22px
+}
+.ny-login-brand.m-theme-dark{
+ --brand-bg:linear-gradient(155deg,#222b3c 0%,#191b22 100%);
+ --brand-ink:#f4f6fb;
+ --brand-sub:#a3adbd;
+ --brand-accent:#80b6ff;
+ --brand-pill:#ffffff0d;
+ --brand-pill-line:#ffffff12;
+ --brand-dot:#2fd08f
+}
+.brand-head{display:flex;align-items:center;gap:13px}
+.brand-mark{
+ flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;
+ background:linear-gradient(140deg,#57acff,#1265f9);box-shadow:0 6px 16px #2374ff33
+}
+.brand-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand-title strong{font-size:18px;font-weight:650;line-height:1.25;letter-spacing:-.2px}
+.brand-title small{font-size:12px;color:var(--brand-sub);letter-spacing:.6px}
+.brand-hero h1{
+ margin:18px 0 9px;font-size:24px;line-height:1.34;font-weight:650;letter-spacing:-.35px;
+ color:var(--brand-ink);overflow-wrap:anywhere
+}
+.brand-hero p{margin:0;color:var(--brand-sub);font-size:13.5px;line-height:1.62}
+.brand-features{display:grid;gap:10px}
+.feature{
+ display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:16px;
+ background:var(--brand-pill);border:1px solid var(--brand-pill-line)
+}
+.feature i{
+ flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+ background:color-mix(in srgb,currentColor 13%,transparent)
+}
+.feature i.cal{color:#277ff7}
+.feature i.score{color:#9062ed}
+.feature i.form{color:#0ca887}
+.feature div{min-width:0;display:flex;flex-direction:column;gap:1px}
+.feature b{font-size:14px;font-weight:600;line-height:1.35;color:var(--brand-ink)}
+.feature span{font-size:12.5px;line-height:1.4;color:var(--brand-sub)}
+.brand-meta{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+ font-size:12px;color:var(--brand-sub)
+}
+.conn-badge{
+ display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+ background:var(--brand-pill);color:var(--brand-ink);font-weight:550
+}
+.conn-badge::before{
+ content:"";width:7px;height:7px;border-radius:50%;background:var(--brand-dot)
+}
+@media(max-width:820px){
+ .ny-login-brand{padding:20px 20px 18px;border-radius:20px;gap:12px}
+ .brand-hero h1{margin:12px 0 4px;font-size:20px}
+ .brand-features,.brand-meta .safe-note{display:none}
+}
+`;
+      features = [
+        ["cal", "课程周历与导出", "自动匹配教学周，支持周历、日程与单页 PDF"],
+        ["score", "成绩统计与核对", "卡片与排序视图，自动排除全校任选课"],
+        ["form", "选课、教室与评价", "保留学校原表单校验、加密与提交流程"]
+      ];
+      __name(readSchoolTitle, "readSchoolTitle");
+      __name(mountLogin, "mountLogin");
+    }
+  });
+
   // src/native-lists.css
   var native_lists_default;
   var init_native_lists = __esm({
@@ -29487,7 +30344,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     install: () => install2
   });
   function mark(n) {
-    if (n.nodeType !== 1 || n.id === "njupt-miuix" || n.matches(ignore + ",.ny-output")) return;
+    if (n.nodeType !== 1 || n.id === "njupt-miuix" || n.matches(ignore2 + ",.ny-output")) return;
     if (n.matches(ignoredBar)) {
       n.dataset.nyBlock = "brand";
       return;
@@ -29514,11 +30371,11 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     page.dataset.nyShell = "";
     const slotFor = /* @__PURE__ */ __name((n) => {
       if (n === host) return "top";
-      if (n.matches(modal)) return "overlays";
+      if (n.matches(modal2)) return "overlays";
       return "";
     }, "slotFor");
     function assign(n) {
-      if (n.nodeType !== 1 || n.matches(ignore)) return;
+      if (n.nodeType !== 1 || n.matches(ignore2)) return;
       const slot = slotFor(n);
       if (slot && n.slot !== slot) n.slot = slot;
       else if (!slot && n.hasAttribute("slot")) n.removeAttribute("slot");
@@ -29567,13 +30424,13 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     });
     observer2.observe(body2, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "role"] });
   }
-  var page, modal, ignore, ignoredBar, selectors, pick;
+  var page, modal2, ignore2, ignoredBar, selectors, pick;
   var init_shell = __esm({
     "src/shell.js"() {
       init_surface();
       page = document.documentElement;
-      modal = ".modal,.ui-dialog,.modal-backdrop,.ui-widget-overlay,.layui-layer,.layui-layer-shade,.bootbox,.popover,.dropdown-menu,.datepicker,.select2-container--open,.sweet-alert,.sweet-overlay,.swal2-container,.swal-overlay,.jconfirm,[role=alertdialog],[role=dialog],dialog,.toast,.alert,.tooltip,.layui-laydate,.ui-datepicker,.dropdown-backdrop";
-      ignore = "script,style,link,meta,noscript,template,input[type=hidden]";
+      modal2 = ".modal,.ui-dialog,.modal-backdrop,.ui-widget-overlay,.layui-layer,.layui-layer-shade,.bootbox,.popover,.dropdown-menu,.datepicker,.select2-container--open,.sweet-alert,.sweet-overlay,.swal2-container,.swal-overlay,.jconfirm,[role=alertdialog],[role=dialog],dialog,.toast,.alert,.tooltip,.layui-laydate,.ui-datepicker,.dropdown-backdrop";
+      ignore2 = "script,style,link,meta,noscript,template,input[type=hidden]";
       ignoredBar = ".navbar-brand,.navbar-header,.footer,.footer_jw,.footer_index,.navbar-default:not(:has(.btn,.nav-tabs,input,select,.dropdown-menu,.navbar-right)),.copyright,.page-header>h1:only-child";
       selectors = {
         query: ".searchbox,.searchBox,.sl_mod,.query,.formbox,.filter,.search-form,.search-area,.form-inline,.form-horizontal,.query-form,form:has(select,input:not([type=hidden]),textarea)",
@@ -31896,13 +32753,16 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
   }, "save");
   var topLevel = window.top === window;
   var isHome = /* @__PURE__ */ __name(() => /\/xtgl\/index_initMenu(?:\.(?:html?|jsp|do|action))?\/?$/i.test(sitePath(location)) || /^(?:\/|\/xtgl\/index[^/]*|\/index[^/]*)$/i.test(sitePath(location)) && !!document.querySelector(menuRoots), "isHome");
+  var isLogin = /* @__PURE__ */ __name(() => /\/xtgl\/login_slogin(?:\.(?:html?|jsp|do|action))?\/?$/i.test(sitePath(location)) || /^(?:\/|\/xtgl\/?)$/i.test(sitePath(location)) && !!document.querySelector('form[action*="login_slogin" i],.sl_log_rt #dl'), "isLogin");
   function start() {
     if (unrelatedVPN) return;
     if (!topLevel && ["ny-week-source", "ny-gpa-source"].includes(window.name)) return;
     const page2 = document.documentElement;
-    if (!page2 || !document.body || document.getElementById("njupt-miuix") || !/html/i.test(document.contentType) || /login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(sitePath(location))) return;
-    const home = isHome();
-    const retake = !home && /重修报名|\/cxbm\//i.test(document.title + " " + location.pathname);
+    const path = sitePath(location);
+    const login = isLogin();
+    if (!page2 || !document.body || document.getElementById("njupt-miuix") || !/html/i.test(document.contentType) || !login && /login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(path)) return;
+    const home = !login && isHome();
+    const retake = !login && !home && /重修报名|\/cxbm\//i.test(document.title + " " + location.pathname);
     page2.toggleAttribute("data-ny-retake", retake);
     const style = document.createElement("style");
     style.textContent = school_default + "\n" + pages_default;
@@ -31939,11 +32799,12 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
     }
     __name(fallback, "fallback");
     try {
-      const notice = (init_disclaimer(), __toCommonJS(disclaimer_exports)).usageNotice(root, read4, save);
-      if (home) (init_panel2(), __toCommonJS(panel_exports)).mount({ root, read: read4, save, scan, notice });
+      const notice = login ? null : (init_disclaimer(), __toCommonJS(disclaimer_exports)).usageNotice(root, read4, save);
+      if (login) (init_login2(), __toCommonJS(login_exports)).mountLogin({ root, host });
+      else if (home) (init_panel2(), __toCommonJS(panel_exports)).mount({ root, read: read4, save, scan, notice });
       else (init_business2(), __toCommonJS(business_exports)).mountBusiness({ root, topLevel });
       if (!root.querySelector("h1,.ribbon") && (home || topLevel)) fallback();
-      if (!home) {
+      if (!home && !login) {
         (init_shell(), __toCommonJS(shell_exports)).install(host);
         (init_table_layout2(), __toCommonJS(table_layout_exports)).installTableLayout();
         (init_results_loader(), __toCommonJS(results_loader_exports)).installResultLoading(page2.dataset.nybiz);
@@ -31955,12 +32816,19 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
           (init_enrollment2(), __toCommonJS(enrollment_exports)).installEnrollment();
         }
       }
-      (init_grid_fit2(), __toCommonJS(grid_fit_exports)).installGridFit();
+      if (!login) (init_grid_fit2(), __toCommonJS(grid_fit_exports)).installGridFit();
       (init_dialogs2(), __toCommonJS(dialogs_exports)).installDialogs();
-      if (!home) (init_application_layout2(), __toCommonJS(application_layout_exports)).installApplicationLayout();
-      (init_charts(), __toCommonJS(charts_exports)).installCharts();
+      if (!home && !login) (init_application_layout2(), __toCommonJS(application_layout_exports)).installApplicationLayout();
+      if (!login) (init_charts(), __toCommonJS(charts_exports)).installCharts();
     } catch (err) {
       console.warn("[南邮教务] 组件加载失败，已启用基础样式", err.name, err.message);
+      if (login) {
+        page2.removeAttribute("data-nylogin");
+        page2.removeAttribute("data-nymx");
+        style.remove();
+        host.remove();
+        return;
+      }
       fallback();
     }
     const oldBody = document.body;

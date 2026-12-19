@@ -10,7 +10,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run build && cd tests && node test.cjs && node prototype-test.cjs && node query-test.cjs && node results-test.cjs && node weekly-test.cjs && node mobile-edge-test.cjs && node mobile-drawer-test.cjs && node application-layout-test.cjs && node evaluation-test.cjs && node webvpn-test.cjs",
+    "test": "npm run build && cd tests && node test.cjs && node prototype-test.cjs && node login-test.cjs && node query-test.cjs && node results-test.cjs && node weekly-test.cjs && node mobile-edge-test.cjs && node mobile-drawer-test.cjs && node application-layout-test.cjs && node evaluation-test.cjs && node webvpn-test.cjs",
     "test:firefox": "npm run build && cd tests && node firefox-test.cjs && node firefox-edge.cjs && node firefox-results.cjs && node firefox-query.cjs"
   },
   "dependencies": {

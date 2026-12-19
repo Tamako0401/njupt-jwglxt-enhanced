@@ -10,14 +10,18 @@ const save=(k,v)=>{try{if(typeof GM_setValue==='function')GM_setValue(k,v)}catch
 const topLevel=window.top===window
 const isHome=()=>/\/xtgl\/index_initMenu(?:\.(?:html?|jsp|do|action))?\/?$/i.test(sitePath(location)) ||
   /^(?:\/|\/xtgl\/index[^/]*|\/index[^/]*)$/i.test(sitePath(location)) && !!document.querySelector(menuRoots)
+const isLogin=()=>/\/xtgl\/login_slogin(?:\.(?:html?|jsp|do|action))?\/?$/i.test(sitePath(location)) ||
+  /^(?:\/|\/xtgl\/?)$/i.test(sitePath(location)) && !!document.querySelector('form[action*="login_slogin" i],.sl_log_rt #dl')
 function start(){
   if(unrelatedVPN)return
   if(!topLevel && ['ny-week-source','ny-gpa-source'].includes(window.name))return
   const page=document.documentElement
+  const path=sitePath(location)
+  const login=isLogin()
   if(!page || !document.body || document.getElementById('njupt-miuix') || !/html/i.test(document.contentType) ||
-    /login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(sitePath(location)))return
-  const home=isHome()
-  const retake=!home&&/重修报名|\/cxbm\//i.test(document.title+' '+location.pathname)
+    (!login && /login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(path)))return
+  const home=!login&&isHome()
+  const retake=!login&&!home&&/重修报名|\/cxbm\//i.test(document.title+' '+location.pathname)
   page.toggleAttribute('data-ny-retake',retake)
   const style=document.createElement('style')
   style.textContent=skin+'\n'+pages
@@ -53,11 +57,12 @@ function start(){
     }
   }
   try{
-    const notice=require('./disclaimer.js').usageNotice(root,read,save)
-    if(home)require('./panel.js').mount({root,read,save,scan,notice})
+    const notice=login?null:require('./disclaimer.js').usageNotice(root,read,save)
+    if(login)require('./login.js').mountLogin({root,host})
+    else if(home)require('./panel.js').mount({root,read,save,scan,notice})
     else require('./business.js').mountBusiness({root,topLevel})
     if(!root.querySelector('h1,.ribbon') && (home||topLevel))fallback()
-    if(!home){
+    if(!home&&!login){
       require('./shell.js').install(host)
       require('./table-layout.js').installTableLayout()
       require('./results-loader.js').installResultLoading(page.dataset.nybiz)
@@ -69,12 +74,13 @@ function start(){
         require('./enrollment.js').installEnrollment()
       }
     }
-    require('./grid-fit.js').installGridFit()
+    if(!login)require('./grid-fit.js').installGridFit()
     require('./dialogs.js').installDialogs()
-    if(!home)require('./application-layout.js').installApplicationLayout()
-    require('./charts.js').installCharts()
+    if(!home&&!login)require('./application-layout.js').installApplicationLayout()
+    if(!login)require('./charts.js').installCharts()
   }catch(err){
     console.warn('[南邮教务] 组件加载失败，已启用基础样式',err.name,err.message)
+    if(login){page.removeAttribute('data-nylogin');page.removeAttribute('data-nymx');style.remove();host.remove();return}
     fallback()
   }
   // A portal page may replace the whole body after the first render.
