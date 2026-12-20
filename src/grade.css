@@ -1,44 +1,44 @@
 .grade-summary,.grade-info,.gpa-main,.grade-switch,.grade-links,.grade-unavailable{
   display:flex;align-items:center;flex-wrap:wrap;gap:9px 16px
 }
-.grade-summary{flex:1 1 100%;justify-content:space-between;min-width:0;background:#fff;border-radius:20px;padding:14px 20px}
-.gpa-main{color:#344964;font-weight:550;gap:12px}
-.gpa-main strong{font:650 29px/1.24 MiSans,system-ui;color:#1467de;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
-.grade-summary small{font-size:14px;color:#677892}
-.grade-switch{gap:4px;padding:4px;background:#f0f3f9;border-radius:15px;flex-wrap:nowrap}
-.app .grade-switch .m-button{padding:8px 20px;min-height:35px;color:#627493;background:transparent;border-radius:12px;font-weight:500}
-.app .grade-switch .m-button[aria-pressed=true]{background:white;color:#1768df;box-shadow:0 2px 8px #25497811;font-weight:600}
-.grade-unavailable{font-size:14px;color:#6d7d94}
+.grade-summary{flex:1 1 100%;justify-content:space-between;min-width:0;background:var(--ny-surface);border-radius:20px;padding:14px 20px}
+.gpa-main{color:var(--ny-body);font-weight:550;gap:12px}
+.gpa-main strong{font:650 29px/1.24 MiSans,system-ui;color:var(--ny-blue);letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.grade-summary small{font-size:14px;color:var(--ny-sub)}
+.grade-switch{gap:4px;padding:4px;background:var(--ny-control);border-radius:15px;flex-wrap:nowrap}
+.app .grade-switch .m-button{padding:8px 20px;min-height:35px;color:var(--ny-sub);background:transparent;border-radius:12px;font-weight:500}
+.app .grade-switch .m-button[aria-pressed=true]{background:var(--ny-surface);color:var(--ny-blue);box-shadow:0 2px 8px #25497811;font-weight:600}
+.grade-unavailable{font-size:14px;color:var(--ny-sub)}
 .app .grade-view .records{grid-template-columns:repeat(auto-fit,minmax(min(344px,100%),1fr))}
-.grade-view .record{height:100%;background:white;padding:19px 20px}
+.grade-view .record{height:100%;background:var(--ny-surface);padding:19px 20px}
 .grade-view .rowtitle{align-items:center;display:flex;gap:14px;min-width:0;min-height:52px;flex-wrap:wrap}
-.grade-view .rowtitle>b{flex:1 1 128px;min-width:0;line-height:1.48;overflow-wrap:anywhere;text-wrap:pretty;letter-spacing:0;color:#172743}
+.grade-view .rowtitle>b{flex:1 1 128px;min-width:0;line-height:1.48;overflow-wrap:anywhere;text-wrap:pretty;letter-spacing:0;color:var(--ny-text)}
 .app .grade-view .rowtitle strong{flex:none;white-space:nowrap;line-height:1.35;font-size:21px;padding:7px 12px;gap:8px;max-width:100%}
 .grade-view .rowtitle small,.grade-view .rowtitle strong span{white-space:nowrap;flex:none}
-.app .grade-view .rowtitle strong.failed,.app .grade-list tr.failed .grade b{background:#ffe1e3;color:#b63043}
-.grade-view .rowtitle strong.failed small{color:#bd4150}
+.app .grade-view .rowtitle strong.failed,.app .grade-list tr.failed .grade b{background:var(--ny-danger-bg);color:var(--ny-danger)}
+.grade-view .rowtitle strong.failed small{color:var(--ny-danger)}
 .grade-view .grade-foot{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;margin-top:14px;min-height:35px}
 .grade-view .grade-foot details[open]{flex-basis:100%}
-.grade-view .grade-foot small,.grade-list td small{font-size:12px;color:#845b26}
+.grade-view .grade-foot small,.grade-list td small{font-size:12px;color:var(--ny-warning)}
 .grade-view .grade-foot summary{padding-block:7px}
-.grade-view summary,.grade-link{color:#1a66cd;font-size:14px;cursor:pointer}
+.grade-view summary,.grade-link{color:var(--ny-blue);font-size:14px;cursor:pointer}
 .grade-view .grade-links{gap:5px;justify-content:center;flex-wrap:nowrap}
-.grade-view .grade-link{background:#ffffffbd;padding:7px 11px;border-radius:11px;white-space:nowrap}
+.grade-view .grade-link{background:var(--ny-glass);padding:7px 11px;border-radius:11px;white-space:nowrap}
 .grade-view .record .grade-links{justify-content:flex-end;margin-left:auto}
-.grade-view .record .grade-link,.grade-view .grade-link:hover{background:#edf4ff}
+.grade-view .record .grade-link,.grade-view .grade-link:hover{background:var(--ny-tint)}
 .app .modern-results.grade-view{padding:12px 14px}
 .app .grade-view .data-scroll{max-height:74dvh}
 .desktop.app .grade-list th{height:48px;font-size:14px}
 .desktop.app .grade-list td{min-width:78px;padding:15px 12px;height:60px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
 .desktop.app .grade-list td.emphasis{min-width:185px;white-space:normal;line-height:1.55;overflow-wrap:anywhere}
-.desktop.app .grade-list .grade b{white-space:nowrap;font-weight:600;background:#ffffffbf}
+.desktop.app .grade-list .grade b{white-space:nowrap;font-weight:600;background:var(--ny-glass)}
 .desktop.app .grade-list tr.grade-row{
-  background:linear-gradient(to right,#e1efff 0 var(--ny-fill),#fff var(--ny-fill) 100%)
+  background:linear-gradient(to right,var(--ny-tint) 0 var(--ny-fill),var(--ny-surface) var(--ny-fill) 100%)
 }
-.desktop.app .grade-list tr.grade-row.failed{background:#ffecee}
-.desktop.app .grade-list tr.grade-row>td{background:transparent;border-bottom:1px solid #e5ecf6}
+.desktop.app .grade-list tr.grade-row.failed{background:var(--ny-danger-bg)}
+.desktop.app .grade-list tr.grade-row>td{background:transparent;border-bottom:1px solid var(--ny-line)}
 .desktop.app .grade-list tr.grade-row:hover>td{box-shadow:inset 0 0 0 100px #1a539107}
-.desktop.app .grade-list .grade-details td{white-space:normal;background:#f7f9fd;height:auto;padding:18px 22px}
+.desktop.app .grade-list .grade-details td{white-space:normal;background:var(--ny-subtle);height:auto;padding:18px 22px}
 .grade-view .grade-details dl{grid-template-columns:repeat(2,minmax(100px,auto) minmax(140px,1fr));gap:10px 22px;margin:0;text-align:left}
 .grade-view .grade-details dd{text-align:left}
 @media(max-width:640px){
@@ -53,9 +53,9 @@
  .app .grade-view .rowtitle strong{font-size:19px}
 }
 .score-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px 8px}
-.score-toolbar b,.preview-heading{font-size:17px;color:#213553;font-weight:600}
-.score-preview{margin:8px 0;background:#f3f6fb;border:1px solid #e9eff7;border-radius:20px}
-.score-preview .grade-switch{background:#e7edf6}
+.score-toolbar b,.preview-heading{font-size:17px;color:var(--ny-text);font-weight:600}
+.score-preview{margin:8px 0;background:var(--ny-header);border:1px solid var(--ny-line);border-radius:20px}
+.score-preview .grade-switch{background:var(--ny-control)}
 .score-preview .grade-view{padding:12px}
 .score-preview .modern-results{margin:6px 0 0}
 .score-preview .grade-list .emphasis{min-width:118px!important}

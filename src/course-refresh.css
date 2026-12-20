@@ -9,7 +9,7 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-filters][data
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-filters][data-ny-expanded=true] [data-ny-filter-row=more][data-ny-more-zone]{
   display:flex!important;align-items:center!important;gap:7px 10px!important;flex-wrap:wrap!important;visibility:visible!important;
   opacity:1!important;float:none!important;width:100%!important;height:auto!important;max-height:none!important;
-  padding:11px 0!important;margin:0!important;overflow:visible!important;border:0!important;border-top:1px solid #ecf0f6!important
+  padding:11px 0!important;margin:0!important;overflow:visible!important;border:0!important;border-top:1px solid var(--ny-line)!important
 }
 html[data-ny-shell][data-nymx=on] body [data-ny-filters] [data-ny-option-group]:not(.hidden,.hide,[hidden],[style*="display: none"],[style*="display:none"]){
  display:flex!important;align-items:center;flex-wrap:wrap!important;height:auto!important;min-width:0!important;max-height:none!important;
@@ -27,15 +27,15 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query]
 html[data-ny-shell][data-nybiz=course] body [data-ny-query-part]:not(.hidden,[hidden],.hide){display:contents!important}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] input[data-ny-keyword]{
  flex:1 1 260px!important;min-width:0!important;max-width:none!important;width:auto!important;height:43px!important;
- background:#f0f4f9!important;border:0!important;border-radius:15px!important;color:#1c2b41!important;
+ background:var(--ny-control)!important;border:0!important;border-radius:15px!important;color:var(--ny-text)!important;
  padding:0 16px!important;box-shadow:none!important;margin:0!important;font-size:15px!important
 }
-html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] input[data-ny-keyword]::placeholder{color:#68788c!important;opacity:1}
+html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] input[data-ny-keyword]::placeholder{color:var(--ny-sub)!important;opacity:1}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] [data-ny-query-action]{
  min-height:42px!important;line-height:1.4!important;display:inline-flex;align-items:center;justify-content:center;
  padding:9px 20px!important;border-radius:15px!important;box-shadow:none!important;margin:0!important;white-space:nowrap
 }
-html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] [data-ny-query-action=search]{background:#2576f5!important;color:white!important}
+html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] [data-ny-query-action=search]{background:var(--ny-primary)!important;color:white!important}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-filters] [data-ny-filter-row=summary][data-ny-has-picks=false]{display:none!important}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-filters] [data-ny-filter-row=summary][data-ny-has-picks=true]{
  display:flex!important;flex-flow:row wrap!important;gap:8px 10px!important;align-items:center!important;background:none!important;
@@ -47,14 +47,14 @@ html[data-ny-shell][data-nybiz=course] body [data-ny-filter-row=summary] [data-n
 }
 html[data-ny-shell][data-nybiz=course] body [data-ny-filter-row=summary] [data-ny-chosen-chip]{
  display:inline-flex!important;align-items:center!important;float:none!important;gap:7px!important;white-space:nowrap;box-sizing:border-box;
- background:#e5f0ff!important;color:#155dc1!important;border:0!important;border-radius:12px!important;
+ background:var(--ny-tint)!important;color:var(--ny-blue)!important;border:0!important;border-radius:12px!important;
  font:500 13px/1.4 MiSans,"HarmonyOS Sans SC",system-ui!important;
  margin:0!important;padding:7px 11px!important;height:auto!important;width:auto!important;max-width:100%!important
 }
 html[data-ny-shell][data-nybiz=course] body [data-ny-filter-row=summary] [data-ny-chosen-chip] *{color:inherit!important;border:0!important;background-color:transparent!important;float:none!important}
 html[data-ny-shell][data-nybiz=course] body [data-ny-filter-row=summary] [data-ny-chip-close]{
  position:static!important;display:inline-grid!important;place-items:center;cursor:pointer!important;padding:0!important;min-height:16px!important;
- width:16px!important;height:16px!important;opacity:1!important;color:#2465ba!important;background:none!important;font-size:0!important
+ width:16px!important;height:16px!important;opacity:1!important;color:var(--ny-blue)!important;background:none!important;font-size:0!important
 }
 html[data-ny-shell][data-nybiz=course] body [data-ny-filter-row=summary] [data-ny-chip-close]::before{content:'×'!important;font:500 16px/1 system-ui!important}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] :is([data-ny-course-group],[data-ny-rows-wrap],[data-ny-course-label],table[data-ny-preferences],table[data-ny-preferences] tbody){
@@ -69,7 +69,7 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] tab
  display:grid!important;position:relative!important;inset:auto!important;grid-template-columns:minmax(0,1fr) auto!important;
  width:100%!important;align-items:center!important;row-gap:8px!important;column-gap:10px!important;padding:14px!important;
  min-height:0!important;margin:0 0 10px!important;float:none!important;font-size:14px!important;line-height:1.55!important;
- text-align:left!important;overflow-wrap:anywhere!important;background:#f3f6fb!important
+ text-align:left!important;overflow-wrap:anywhere!important;background:var(--ny-header)!important
 }
 html[data-ny-selection][data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] table[data-ny-preferences] tr[data-ny-preference] td[data-ny-pref-field]:not([colspan]){
  position:static!important;float:none!important;inset:auto!important;transform:none!important;margin:0!important;
@@ -86,9 +86,9 @@ html[data-ny-selection][data-ny-shell][data-nymx=on][data-nybiz=course] body [da
 }
 html[data-ny-selection][data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] table[data-ny-preferences] tr[data-ny-preference] td[data-ny-pref-field]:not([data-ny-pref-label=""])::before{
  content:attr(data-ny-pref-label)!important;display:inline-block!important;position:static!important;
- flex:none;min-width:66px;text-align:left;color:#66768f;font:500 13px/1.5 MiSans,"Microsoft YaHei",system-ui
+ flex:none;min-width:66px;text-align:left;color:var(--ny-sub);font:500 13px/1.5 MiSans,"Microsoft YaHei",system-ui
 }
-html[data-ny-selection][data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] table[data-ny-preferences] tr[data-ny-preference] td[data-ny-pref-field=rank]::before{min-width:0!important;color:#1665d7!important}
+html[data-ny-selection][data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] table[data-ny-preferences] tr[data-ny-preference] td[data-ny-pref-field=rank]::before{min-width:0!important;color:var(--ny-blue)!important}
 html[data-ny-selection][data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] table[data-ny-preferences] tr[data-ny-preference] td[data-ny-full-class]:not([colspan]){
  font-size:0!important;gap:0 6px
 }
@@ -96,20 +96,20 @@ html[data-ny-selection] body [data-ny-selected] td[data-ny-full-class] > *{displ
 [data-ny-selected] [data-ny-full-class]::after{content:attr(data-ny-full-class);font-size:14px;overflow-wrap:anywhere;flex:1 1 150px}
 html[data-ny-selection] body [data-ny-selected] [data-ny-course-label]{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-height:0!important}
 html[data-ny-shell] body [data-ny-offering-title]{
- font:500 14px/1.55 MiSans,"Microsoft YaHei",system-ui!important;color:#536882!important;
- padding:15px 17px!important;margin:0!important;text-align:left!important;background:white!important;border-radius:18px!important;
+ font:500 14px/1.55 MiSans,"Microsoft YaHei",system-ui!important;color:var(--ny-body)!important;
+ padding:15px 17px!important;margin:0!important;text-align:left!important;background:var(--ny-surface)!important;border-radius:18px!important;
  width:100%!important;box-sizing:border-box!important;max-width:none!important;height:auto!important;min-height:0!important;
  white-space:normal!important;overflow-wrap:anywhere
 }
 html[data-ny-shell] body [data-ny-offering-title] :is(span,b,font,i,em,strong,a){
  font-family:MiSans,"Microsoft YaHei",system-ui!important;font-size:14px!important;font-style:normal!important;
- line-height:1.55!important;color:#556a87!important;float:none!important;margin-inline:3px!important
+ line-height:1.55!important;color:var(--ny-body)!important;float:none!important;margin-inline:3px!important
 }
-html[data-ny-shell] body [data-ny-offering-title] :is(b,strong,.kcmc){font-size:17px!important;color:#172c4d!important;font-weight:600!important}
-html[data-ny-shell] body [data-ny-offering-item]{height:auto!important;min-height:0!important;border-radius:18px!important;margin:0 0 12px!important;padding:0!important;box-shadow:0 3px 13px #18375e06!important;background:white!important}
+html[data-ny-shell] body [data-ny-offering-title] :is(b,strong,.kcmc){font-size:17px!important;color:var(--ny-text)!important;font-weight:600!important}
+html[data-ny-shell] body [data-ny-offering-item]{height:auto!important;min-height:0!important;border-radius:18px!important;margin:0 0 12px!important;padding:0!important;box-shadow:0 3px 13px #18375e06!important;background:var(--ny-surface)!important}
 html[data-ny-shell][data-nybiz=course] body table[data-ny-offering]{width:100%!important;table-layout:auto!important}
 html[data-ny-shell][data-nybiz=course] body table[data-ny-offering] :is(th,td){font:14px/1.5 MiSans,"Microsoft YaHei",system-ui!important;vertical-align:middle!important}
-html[data-ny-shell][data-nybiz=course] body table[data-ny-offering] td[data-ny-capacity]{color:#165fbd;font-weight:600!important;font-variant-numeric:tabular-nums}
+html[data-ny-shell][data-nybiz=course] body table[data-ny-offering] td[data-ny-capacity]{color:var(--ny-blue);font-weight:600!important;font-variant-numeric:tabular-nums}
 @media(max-width:660px){
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] input[data-ny-keyword]{flex-basis:100%!important}
  html[data-ny-shell] body [data-ny-query-action]{flex:1}
@@ -125,10 +125,10 @@ html[data-nybiz=course][data-ny-shell][data-nymx=on] body [data-ny-query-box][da
 }
 html[data-nybiz=course][data-ny-shell][data-nymx=on] body [data-ny-filters] [data-ny-filter-row=summary] [data-ny-chips-wrap] [data-ny-chosen-chip]{
   display:inline-flex!important;padding:7px 12px!important;line-height:1.5!important;border-radius:13px!important;
-  background:#e8f1ff!important;text-decoration:none!important;box-sizing:border-box!important;min-height:33px!important
+  background:var(--ny-tint)!important;text-decoration:none!important;box-sizing:border-box!important;min-height:33px!important
 }
 html[data-nybiz=course][data-ny-shell][data-nymx=on] body [data-ny-filters] [data-ny-chosen-chip] :is(a,i,.del,.close){text-decoration:none!important;margin:0!important}
-html[data-nybiz=course][data-ny-shell][data-nymx=on] body [data-ny-course-query]:not([data-ny-filters] *){background:white!important;padding:13px 17px!important;border-radius:20px!important}
+html[data-nybiz=course][data-ny-shell][data-nymx=on] body [data-ny-course-query]:not([data-ny-filters] *){background:var(--ny-surface)!important;padding:13px 17px!important;border-radius:20px!important}
 html[data-nybiz=course][data-ny-shell][data-nymx=on] body [data-ny-filters] [data-ny-course-query]{padding:0!important;margin-bottom:5px!important}
 html[data-nybiz=course][data-ny-shell][data-nymx=on] body [data-ny-filters] :is(.input-group,.form-group,.form-inline)[data-ny-course-query]{height:auto!important;min-height:0!important;box-shadow:none!important}
 html[data-ny-shell] body [data-ny-filters] [data-ny-option] :is(em,i,span,b):not(.fa,.glyphicon){
@@ -144,25 +144,25 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] tr[
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body .tjxk_list{
    container:catalog / inline-size;min-width:0!important;max-width:100%!important;
    padding:0 12px!important;margin:12px 0!important;box-sizing:border-box!important;
-   background:white!important;border-radius:19px!important;box-shadow:none!important
+   background:var(--ny-surface)!important;border-radius:19px!important;box-shadow:none!important
  }
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body .tjxk_list .panel:has(.kc_head){
    height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;
-   border-bottom:1px solid #edf1f7!important;box-shadow:none!important;background:none!important;border-radius:0!important
+   border-bottom:1px solid var(--ny-line)!important;box-shadow:none!important;background:none!important;border-radius:0!important
  }
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body .tjxk_list .panel>.kc_head{
    display:block!important;width:100%!important;box-sizing:border-box!important;height:auto!important;overflow:visible!important;
    padding:0!important;margin:0!important;line-height:1.55!important;box-shadow:none!important;border-radius:12px!important;
-   border:0!important;background:#fff!important;cursor:pointer
+   border:0!important;background:var(--ny-surface)!important;cursor:pointer
  }
- html[data-ny-shell][data-nymx=on][data-nybiz=course] body .tjxk_list .kc_head:is(:hover,:focus-within){background:#f6f9ff!important}
+ html[data-ny-shell][data-nymx=on][data-nybiz=course] body .tjxk_list .kc_head:is(:hover,:focus-within){background:var(--ny-hover)!important}
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body .tjxk_list .kc_head [data-ny-catalog-row]{
    display:grid!important;grid-template-columns:minmax(0,1fr) 98px 124px 106px;align-items:center;gap:8px;
    width:100%!important;min-height:62px!important;height:auto!important;max-height:none!important;
    padding:13px 15px!important;margin:0!important;box-sizing:border-box!important;
    background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;
    white-space:normal!important;overflow:visible!important;font:14px/1.55 MiSans,"Microsoft YaHei",system-ui!important;
-   color:#506684!important;text-align:left!important;float:none!important
+   color:var(--ny-body)!important;text-align:left!important;float:none!important
  }
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-catalog-row] :is(span,font,i,b,a,em){
    box-sizing:border-box!important;min-width:0!important;width:auto!important;max-width:100%!important;height:auto!important;
@@ -172,14 +172,14 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] tr[
  }
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-catalog-row] .kcmc{
    display:grid!important;grid-column:1;grid-row:1;grid-template-columns:122px minmax(0,1fr) auto;
-   align-items:center;gap:8px;color:#647899!important;font-weight:500!important;font-variant-numeric:tabular-nums
+   align-items:center;gap:8px;color:var(--ny-sub)!important;font-weight:500!important;font-variant-numeric:tabular-nums
  }
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-catalog-row] .kcmc>a{
-   display:inline!important;font-size:15px!important;font-weight:600!important;color:#1e3352!important;text-decoration:none
+   display:inline!important;font-size:15px!important;font-weight:600!important;color:var(--ny-text)!important;text-decoration:none
  }
- html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-catalog-row] .kcmc>a:hover{color:#1566dd!important}
+ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-catalog-row] .kcmc>a:hover{color:var(--ny-blue)!important}
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-catalog-row] .l-kc-xf{
-   white-space:nowrap!important;color:#456281!important;font-weight:500!important
+   white-space:nowrap!important;color:var(--ny-body)!important;font-weight:500!important
  }
  [data-ny-catalog-part]{grid-row:1;justify-self:center;text-align:center}
  [data-ny-catalog-part=prerequisite]{grid-column:2}
@@ -187,10 +187,10 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] tr[
  [data-ny-catalog-part=status]{grid-column:4}
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-catalog-row] [data-ny-catalog-part=prerequisite]{
    display:inline-flex!important;justify-content:center;align-items:center;padding:5px 8px!important;white-space:nowrap!important;
-   background:#fff3d9!important;color:#905808!important;border-radius:11px!important
+   background:var(--ny-warning-bg)!important;color:var(--ny-warning)!important;border-radius:11px!important
  }
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-catalog-row] [data-ny-catalog-part=prerequisite] font{font-size:13px!important}
- html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-catalog-row] [data-ny-enrolled=true]{color:#087554!important}
+ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-catalog-row] [data-ny-enrolled=true]{color:var(--ny-success)!important}
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body .tjxk_list .table-responsive{
    width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow-x:auto!important;margin:0!important;
    padding:4px 0 12px!important;box-shadow:none!important;border:0!important
@@ -198,7 +198,7 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] tr[
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body table[data-ny-offering] tbody tr:not([data-ny-head])>td{
    padding-block:15px!important;min-height:56px!important;height:56px!important;box-sizing:border-box!important
  }
- html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-more]{color:#196adc!important;border-radius:13px!important}
+ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-more]{color:var(--ny-blue)!important;border-radius:13px!important}
  @container catalog (max-width:860px){
    html[data-ny-shell][data-nymx=on][data-nybiz=course] body .tjxk_list .kc_head [data-ny-catalog-row]{
     grid-template-columns:auto auto 1fr;gap:9px 12px;padding:13px 6px!important

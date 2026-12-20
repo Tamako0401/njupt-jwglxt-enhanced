@@ -2,7 +2,7 @@
 // neither a font download nor a PDF service is needed.
 import {h,ref} from 'vue'
 import {MiuixButton} from 'miuix-vue'
-import {scheduleEditor,courseStyle} from './periods.js'
+import {scheduleEditor,courseHue} from './periods.js'
 import {readCourseLists,asCalendar} from './course-list.js'
 
 const W=1754, H=1240, margin=52
@@ -93,13 +93,13 @@ function draw(model,events,others,week,caption) {
         const left=margin+axis+column*d+index*laneW+2
         const a=y(e.from),height=y(e.to)+rowHeight-3-a
         const width=laneW-5,room=compact([e.room,e.teacher])
-        const colors=courseStyle(e.title)
+        const hue=courseHue(e.title)
         ctx.save()
         ctx.beginPath()
         ctx.rect(left,a,width,height)
         ctx.clip()
-        box(left,a,width,height,colors['--base'],8)
-        box(left+3,a+6,4,height-12,colors['--accent'],2)
+        box(left,a,width,height,`hsl(${hue} 80% 94%)`,8)
+        box(left+3,a+6,4,height-12,`hsl(${hue} 69% 44%)`,2)
         const usable=width-22
         let size=22,lines,total
         for(;size>=8;size-=.5){
@@ -115,7 +115,7 @@ function draw(model,events,others,week,caption) {
         let cursor=a+(height-total*scale)/2
         for(const [value,fs,weight] of lines){
           const lineHeight=fs*1.26*scale
-          text(value,left+14,cursor+lineHeight/2,usable,fs*scale,weight,colors['--deep'])
+          text(value,left+14,cursor+lineHeight/2,usable,fs*scale,weight,`hsl(${hue} 70% 25%)`)
           cursor+=lineHeight
         }
         ctx.restore()

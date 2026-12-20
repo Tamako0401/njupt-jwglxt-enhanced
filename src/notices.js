@@ -10,6 +10,13 @@ const button='button,a.btn,a[class*="layui-layer-btn"],input[type=button],input[
 const closeSelector='.close,.ny-dismiss,.ui-dialog-titlebar-close,.swal2-close,.layui-layer-close,.jconfirm-closeIcon,.bootstrap-dialog-close-button button'
 const negative=/^(?:取消|返回|关闭|否|放弃|不再提醒|稍后|cancel|no|close)$/i
 const label=n=>(n?.value||n?.textContent||n?.title||'').replace(/\s/g,'')
+const loadingText=/^(?:正在请求数据|(?:页面)?正在加载(?:数据)?中?|数据加载中)[.…，,]*(?:请稍[候后][.…]*)?$/
+export const loadingRoots='.blockUI.blockMsg,.loadmask-msg,.loading,#loading,[role=status]'
+export function styleLoading(el){
+  const busy=el.matches(loadingRoots)&&!el.closest(noticeRoots)&&
+    !el.querySelector('button,input,select,textarea,'+loadingRoots)&&loadingText.test(label(el))
+  el.toggleAttribute('data-ny-loading',busy)
+}
 const frame='.modal-content,.ui-dialog,.layui-layer,.sweet-alert,.swal2-popup,.swal-modal,.jconfirm-box,dialog'
 const warningTitles=/警告|注意|提醒|提示|确认|错误|异常|失败|成功|消息|告警|警示|询问|warning|alert|confirm|error|notice|success/i
 const word=/请先|请选择|请选定|未选择|至少选择|请选择一|未选中|不能为空|不可为空|必填|不允许|不能|无权|操作失败|无法|是否|确定要|确认要|警告|注意|请检查|请填写|请勿|已过期|错误|无效/i
@@ -38,7 +45,8 @@ export function styleNotice(el){
   const explicit=el.matches('[role=alertdialog],.bootbox-alert,.bootbox-confirm,.layui-layer-dialog,.sweet-alert,.swal2-popup,.swal-modal,.jconfirm-box,.type-warning,.type-danger,.type-success') ||
     !!el.querySelector('.bootbox-body,.bootstrap-dialog-message,.alert-warning,.alert-danger,.swal2-warning,.swal2-error,.glyphicon-warning-sign,.fa-exclamation-triangle')
   const simple=!!actions&&controls.length>0&&controls.length<=3&&controls.every(n=>negative.test(label(n))||/^(?:确定|确认|知道了|好|是|继续|好的|ok|yes)$/i.test(label(n)))
-  if(hasForm||!content||!(explicit||warningTitles.test(title)||word.test(content)||simple)){
+  const loading=!controls.length&&loadingText.test(content)
+  if(hasForm||!content||!(loading||explicit||warningTitles.test(title)||word.test(content)||simple)){
     if(el.hasAttribute('data-ny-notice'))clearNotice(el)
     return false
   }
@@ -48,8 +56,8 @@ export function styleNotice(el){
   const confirm=buttons.length>1&&!!cancel||/是否|确定要|确认要|确认操作/.test(content+title)
   const destructive=confirm&&/删除|移除|撤销|退选|放弃|作废|清空|注销/.test(content+title)
   const success=/成功|success/i.test(title)||el.matches('.type-success,.swal2-icon-success')
-  const tone=destructive||danger?'danger':success?'success':confirm?'question':/警告|注意|告警|警示|提醒/.test(title)||word.test(content)||explicit?'warning':'info'
-  el.dataset.nyNotice=tone
+  const warning=/警告|注意|告警|警示|提醒/.test(title)||word.test(content)||explicit
+  el.dataset.nyNotice=loading?'loading':destructive||danger?'danger':success?'success':confirm?'question':warning?'warning':'info'
   const box=el.matches(frame)?el:el.querySelector('.modal-content,.swal2-popup,.jconfirm-box')||el.querySelector('.modal-dialog')||el
   box.dataset.nyNoticeBox=''
   for(const n of controls){

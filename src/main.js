@@ -1,6 +1,9 @@
-import './prototype-guard.js'
-import {sitePath,unrelatedVPN} from './site.js'
+import {guardRestore} from './prototype-guard.js'
+import {schoolSite,sitePath,unrelatedVPN} from './site.js'
 
+import colors from './theme.css'
+import login from './login.css'
+import emblem from './njupt.svg'
 import skin from './school.css'
 import pages from './pages.css'
 import {scan,menuRoots} from './menu.js'
@@ -10,17 +13,40 @@ const save=(k,v)=>{try{if(typeof GM_setValue==='function')GM_setValue(k,v)}catch
 const topLevel=window.top===window
 const isHome=()=>/\/xtgl\/index_initMenu(?:\.(?:html?|jsp|do|action))?\/?$/i.test(sitePath(location)) ||
   /^(?:\/|\/xtgl\/index[^/]*|\/index[^/]*)$/i.test(sitePath(location)) && !!document.querySelector(menuRoots)
+function styleLogin(){
+  const header=document.querySelector('.sl_log_top .logo_1')
+  if(!header||!document.querySelector('.sl_log_rt form')||document.getElementById('ny-login-style'))return
+  const style=document.createElement('style')
+  style.id='ny-login-style'
+  style.textContent=colors+'\n'+login
+  document.head.append(style)
+  document.documentElement.setAttribute('data-ny-login','')
+  const logo=header.querySelector('img')
+  const title=header.querySelector('#xtmc')
+  if(logo){
+    const badge=document.createElement('span')
+    badge.className='ny-emblem'
+    badge.setAttribute('role','img')
+    badge.setAttribute('aria-label','南京邮电大学')
+    badge.innerHTML=emblem
+    logo.replaceWith(badge)
+  }
+  if(title)title.textContent='教务系统'
+}
 function start(){
-  if(unrelatedVPN)return
-  if(!topLevel && ['ny-week-source','ny-gpa-source'].includes(window.name))return
+  if(unrelatedVPN||!document.body||!/html/i.test(document.contentType))return
+  if(!topLevel&&['ny-week-source','ny-gpa-source'].includes(window.name))return
+  const path=sitePath(location)
+  if(schoolSite&&/^\/xtgl\/login_slogin\.html\/?$/i.test(path))return styleLogin()
+  if(/login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(path))return
+  guardRestore()
   const page=document.documentElement
-  if(!page || !document.body || document.getElementById('njupt-miuix') || !/html/i.test(document.contentType) ||
-    /login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(sitePath(location)))return
+  if(document.getElementById('njupt-miuix'))return
   const home=isHome()
   const retake=!home&&/重修报名|\/cxbm\//i.test(document.title+' '+location.pathname)
   page.toggleAttribute('data-ny-retake',retake)
   const style=document.createElement('style')
-  style.textContent=skin+'\n'+pages
+  style.textContent=colors+'\n'+skin+'\n'+pages
   ;(document.head||page).appendChild(style)
   page.setAttribute('data-nymx','on')
   const host=document.createElement('div')
@@ -31,18 +57,18 @@ function start(){
     page.removeAttribute('data-nyhome')
     for(const n of document.querySelectorAll('[data-ny-replaced]'))n.removeAttribute('data-ny-replaced')
     const bar=document.createElement('div')
-    bar.style.cssText='background:#eaf3ff;color:#1456ab;padding:14px 24px;font:16px system-ui'
-    bar.textContent='南邮教务 · '+(home?'功能导航':document.title)
+    bar.style.cssText='background:var(--ny-tint);color:var(--ny-blue);padding:14px 24px;font:16px system-ui'
+    bar.textContent='教务系统 · '+(home?'功能导航':document.title)
     root.replaceChildren(bar)
     if(home){
       const draw=()=>{
         const nav=document.createElement('div')
-        nav.style.cssText='display:flex;gap:8px;flex-wrap:wrap;padding:16px;background:#f5f7fb'
+        nav.style.cssText='display:flex;gap:8px;flex-wrap:wrap;padding:16px;background:var(--ny-bg)'
         for(const row of scan().items){
           const btn=document.createElement('button')
           btn.type='button'
           btn.textContent=row.title
-          btn.style.cssText='padding:10px 14px;border:none;border-radius:14px;color:#1858a8;background:white;cursor:pointer'
+          btn.style.cssText='padding:10px 14px;border:none;border-radius:14px;color:var(--ny-blue);background:var(--ny-surface);cursor:pointer'
           btn.addEventListener('click',()=>row.node.click())
           nav.appendChild(btn)
         }

@@ -1,25 +1,25 @@
 .work-surface{flex-direction:column;flex:1;min-height:0;overflow:hidden}
-.work-frame{flex:1;width:100%;min-height:0;border:0;background:#f4f6fa}
+.work-frame{flex:1;width:100%;min-height:0;border:0;background:var(--ny-bg)}
 .work-tabs{display:flex;gap:9px;overflow:auto;padding:0 28px 12px;flex:none}
 .work-tab{display:flex;gap:6px;border-radius:15px;background:var(--m-color-surface-container);padding:6px 11px;white-space:nowrap}
-.work-tab.active{color:var(--accent);background:var(--tint)}
+.work-tab.active{color:var(--ny-blue);background:var(--ny-tint)}
 .work-tab button:last-child{font-size:20px;width:24px;border-radius:9px}
 .opened{margin-top:20px}
 .opened>small{padding:6px 15px}
-.work-status{font-size:14px;color:var(--sub);padding:8px 30px}
+.work-status{font-size:14px;color:var(--ny-sub);padding:8px 30px}
 .direct{margin-bottom:18px}
-.direct-rail{display:flex;flex-direction:column;position:fixed;left:0;top:0;width:222px;height:100dvh;background:#edf0f6;padding:26px 13px;overflow:auto;z-index:1020;overscroll-behavior:contain}
+.direct-rail{display:flex;flex-direction:column;position:fixed;left:0;top:0;width:222px;height:100dvh;background:var(--ny-rail);padding:26px 13px;overflow:auto;z-index:1020;overscroll-behavior:contain}
 .direct-rail a{text-decoration:none;color:inherit}
-.direct-rail .direct-brand{font-size:21px;font-weight:650;padding:4px 15px 24px;color:#166be8}
+.direct-rail .direct-brand{font-size:21px;font-weight:650;padding:4px 15px 24px;color:var(--ny-blue)}
 .direct-group,.direct-home,.direct-link{width:100%;border-radius:15px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;overflow-wrap:anywhere}
-.direct-home{background:#dceaff;margin-bottom:12px;color:#166be8!important}
-.direct-link{color:#455572;font-size:14px;padding-left:22px}
+.direct-home{background:var(--ny-tint);margin-bottom:12px;color:var(--ny-blue)!important}
+.direct-link{color:var(--ny-body);font-size:14px;padding-left:22px}
 .global-search{position:relative;max-width:620px;display:flex;align-items:center;gap:8px}
-.direct-found{position:absolute;z-index:1030;inset:calc(100% + 8px) 0 auto;background:white;border-radius:18px;padding:9px;box-shadow:0 8px 32px #152d541c;max-height:56vh;overflow:auto}
+.direct-found{position:absolute;z-index:1030;inset:calc(100% + 8px) 0 auto;background:var(--ny-surface);border-radius:18px;padding:9px;box-shadow:0 8px 32px #152d541c;max-height:56vh;overflow:auto}
 .mobile-nav{display:none}
-@media(max-width:740px){.direct-rail{display:none;top:64px;right:10px;left:auto;height:auto;max-height:76vh;border-radius:20px;box-shadow:0 10px 30px #2343}.direct-rail.revealed{display:flex}.mobile-nav{display:block;white-space:nowrap;padding:10px 15px;border-radius:15px;background:white}.work-tabs{padding-inline:12px}}
+@media(max-width:740px){.direct-rail{display:none;top:64px;right:10px;left:auto;height:auto;max-height:76vh;border-radius:20px;box-shadow:0 10px 30px #2343}.direct-rail.revealed{display:flex}.mobile-nav{display:block;white-space:nowrap;padding:10px 15px;border-radius:15px;background:var(--ny-surface)}.work-tabs{padding-inline:12px}}
 .desktop:not(.app) section{width:100%;max-width:none;margin:0}
-.desktop .shared-rail{width:clamp(218px,16vw,302px);flex-basis:clamp(218px,16vw,302px);min-width:0;background:var(--rail);padding:30px 15px 16px}
+.desktop .shared-rail{width:clamp(218px,16vw,302px);flex-basis:clamp(218px,16vw,302px);min-width:0;background:var(--ny-rail);padding:30px 15px 16px}
 .desktop .shared-rail .navitem{white-space:normal;text-align:left}
 .desktop .shared-rail .navitem small{flex:none}
 .desktop .shared-rail nav{min-height:0;flex:1;overflow:auto}
@@ -30,8 +30,8 @@
 .page-heading .direct,.page-heading>.m-search-bar{flex:0 1 clamp(280px,32vw,680px);min-width:0;margin:0}
 .desktop .global-search{max-width:none}
 .desktop:not(.app) main{padding-inline:clamp(16px,2.3vw,52px)}
-.desktop .menu-gap{width:min(92vw,420px);border:0;border-radius:24px;padding:26px;background:var(--m-color-surface-container);color:var(--ink);box-shadow:0 18px 72px #13264733}
-.menu-gap::backdrop{background:#0f193b50}
+.desktop .menu-gap{width:min(92vw,420px);border:0;border-radius:24px;padding:26px;background:var(--m-color-surface-container);color:var(--ny-text);box-shadow:0 18px 72px #13264733}
+.menu-gap::backdrop{background:var(--ny-overlay)}
 .desktop .menu-gap h2{font-size:21px;font-weight:650;color:inherit}
 .menu-gap ul{max-height:40dvh;overflow:auto;padding-left:20px}
 .menu-gap .m-button{width:100%}

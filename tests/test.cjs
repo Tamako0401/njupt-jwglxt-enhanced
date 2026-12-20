@@ -63,7 +63,37 @@ const sample='<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="v
  await p.locator('.profile-button').click()
  assert.match(await p.locator('.account-pop').innerText(),/信息工程学院/)
  assert.match(await p.locator('.account-pop').innerText(),/T000001/)
+ assert.equal(await p.locator('.account-pop .change-password').count(),0)
+ await p.evaluate(()=>{
+   const link=document.createElement('a')
+   link.id='xgmm'
+   link.textContent='修改密码'
+   link.onclick=()=>{
+     window.passwordOpens=(window.passwordOpens||0)+1
+     document.body.insertAdjacentHTML('beforeend',`
+       <div class="modal" style="display:block">
+         <div class="modal-dialog"><div class="modal-content">
+           <div class="modal-header"><h4 class="modal-title">修改密码</h4><button class="close">关闭</button></div>
+           <div class="modal-body"><label>新密码 <input type="password"></label></div>
+         </div></div>
+       </div>`)
+     document.querySelector('.modal .close').onclick=()=>document.querySelector('.modal').remove()
+   }
+   document.getElementById('logout').before(link)
+ })
+ await p.locator('.account-pop .change-password').waitFor()
  await p.screenshot({path:'profile.png'})
+ await p.emulateMedia({colorScheme:'dark'})
+ await p.screenshot({path:'account-dark.png',animations:'disabled'})
+ await p.locator('.account-pop .change-password').click()
+ assert.equal(await p.locator('.account-pop').count(),0)
+ assert.deepEqual(await p.evaluate(()=>[passwordOpens,!!window.mockLogout]),[1,false])
+ const password=p.locator('.modal input[type=password]')
+ await password.waitFor()
+ assert.equal(await password.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(48, 52, 62)')
+ await p.locator('.modal .ny-dismiss').click()
+ await p.emulateMedia({colorScheme:'light'})
+ await p.locator('.profile-button').click()
  await p.keyboard.press('Escape')
  assert.equal(await p.locator('.account-pop').count(),0)
  await p.locator('.profile-button').click()
@@ -140,6 +170,12 @@ const sample='<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="v
  assert.equal(await p.getByText('切换原版').count(),0)
  await p.setViewportSize({width:390,height:844})
  await p.emulateMedia({colorScheme:'dark'})
+ await p.locator('.quick button').first().waitFor()
+ await p.locator('.quick').evaluate(n=>Promise.all(n.getAnimations({subtree:true}).map(a=>a.finished)))
+ assert(await p.locator('.quick button').evaluateAll(buttons=>buttons.every(button=>{
+   const style=getComputedStyle(button)
+   return style.colorScheme==='dark' && style.backgroundColor.match(/\d+/g).every(v=>Number(v)<120)
+ })))
  assert.equal(await p.locator('main').evaluate(m=>m.scrollWidth<=m.clientWidth),true)
  assert.equal(await p.locator('.fav[aria-pressed=true]').count(),1)
  assert.equal(requests.filter(url=>!url.startsWith('data:')).length,1)
@@ -420,6 +456,11 @@ const sample='<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="v
  await p.locator('.ny-chart').waitFor()
  assert.equal(await p.evaluate(()=>plot.getOption().series[0].itemStyle.borderRadius[0]),9)
  assert.equal(await p.evaluate(()=>plot.getOption().series[0].data[1]),21)
+ await p.emulateMedia({colorScheme:'dark'})
+ await p.waitForFunction(()=>plot.getOption().backgroundColor==='#22242a')
+ assert.equal(await p.evaluate(()=>plot.getOption().tooltip[0].textStyle.color),'#f4f6fb')
+ await p.emulateMedia({colorScheme:'light'})
+ await p.waitForFunction(()=>plot.getOption().backgroundColor==='#fff')
  await p.screenshot({path:'stats.png'})
  await p.evaluate(()=>plot.setOption({series:[{data:[2,3,4,5,6,7]}]}))
  assert.equal(await p.evaluate(()=>plot.getOption().series[0].data[1]),3)

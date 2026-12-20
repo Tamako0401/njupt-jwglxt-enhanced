@@ -29,8 +29,8 @@ html[data-ny-shell][data-nymx=on][data-nybiz] body table:not(.ui-pg-table) tr>:i
 html[data-ny-shell][data-nymx=on][data-nybiz] body .ui-jqgrid .ui-jqgrid-htable tr>th{padding-block:0!important}
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid .jqgfirstrow td{padding-block:0!important;height:0!important;line-height:0!important;border:0!important}
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager]{
- border:0!important;border-top:1px solid #edf1f7!important;padding:10px 15px!important;
- height:auto!important;min-height:58px!important;background:#fff!important;color:#53627c!important;border-radius:0 0 20px 20px!important;overflow-x:auto!important
+ border:0!important;border-top:1px solid var(--ny-line)!important;padding:10px 15px!important;
+ height:auto!important;min-height:58px!important;background:var(--ny-surface)!important;color:var(--ny-body)!important;border-radius:0 0 20px 20px!important;overflow-x:auto!important
 }
 html[data-ny-shell] body [data-ny-pager] :is(.ui-pager-control,.ui-pg-table){width:auto!important;height:auto!important;table-layout:auto!important;border-spacing:0!important}
 html[data-ny-shell] body [data-ny-pager] .ui-pager-control>.ui-pg-table{width:100%!important}
@@ -41,7 +41,7 @@ html[data-ny-shell] body [data-ny-pager] .ui-pg-table td{padding:2px 4px!importa
 html[data-ny-shell] body [data-ny-pager] .ui-paging-info{white-space:nowrap!important;font-size:13px;line-height:1.5;margin:0!important;padding:0!important;text-align:right}
 html[data-ny-shell] body [data-ny-pager] .ui-separator{display:none}
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] .ui-pg-button[data-ny-page-button]{
- box-sizing:border-box!important;background:#edf3ff!important;color:#1767e0!important;border-radius:12px!important;
+ box-sizing:border-box!important;background:var(--ny-tint)!important;color:var(--ny-blue)!important;border-radius:12px!important;
  height:35px!important;width:35px!important;min-width:35px!important;text-align:center!important;vertical-align:middle!important;padding:0!important;
  cursor:pointer;font-size:0!important
 }
@@ -51,11 +51,11 @@ html[data-ny-shell] body [data-ny-page-button=first]::after{content:'«'}
 html[data-ny-shell] body [data-ny-page-button=prev]::after{content:'‹'}
 html[data-ny-shell] body [data-ny-page-button=next]::after{content:'›'}
 html[data-ny-shell] body [data-ny-page-button=last]::after{content:'»'}
-html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] .ui-pg-button[aria-disabled=true]{opacity:.46!important;cursor:default;pointer-events:none;background:#e9edf5!important;color:#64748a!important}
+html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] .ui-pg-button[aria-disabled=true]{opacity:.46!important;cursor:default;pointer-events:none;background:var(--ny-control)!important;color:var(--ny-sub)!important}
 html[data-ny-shell] body [data-ny-pager] [data-ny-page-button]:focus-visible{outline:2px solid #2876f4}
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-input{
  width:48px!important;height:34px!important;min-height:34px!important;padding:0 6px!important;box-sizing:border-box!important;
- font:550 14px system-ui!important;text-align:center!important;border:0!important;border-radius:11px!important;background:#eff3f8!important;color:#233957!important
+ font:550 14px system-ui!important;text-align:center!important;border:0!important;border-radius:11px!important;background:var(--ny-control)!important;color:var(--ny-text)!important
 }
 @media(max-width:850px){
  html[data-ny-shell] body [data-ny-pager] .ui-pager-control>.ui-pg-table>tbody>tr{justify-content:center}
@@ -72,10 +72,10 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
  }
 }
 @media screen{
- html[data-ny-shell] body .ui-jqgrid[data-ny-no-books]{height:auto!important;background:white!important;border-radius:20px!important}
+ html[data-ny-shell] body .ui-jqgrid[data-ny-no-books]{height:auto!important;background:var(--ny-surface)!important;border-radius:20px!important}
  html[data-ny-shell][data-nymx=on] body .ui-jqgrid[data-ny-no-books] :is(.ui-jqgrid-view,.ui-jqgrid-pager,.ui-jqgrid-toppager){display:none!important}
  html[data-ny-shell] body .ui-jqgrid[data-ny-no-books]::after{
-  display:grid;place-items:center;min-height:138px;color:#677c99;content:"当前条件下暂无教材明细";font-size:15px
+  display:grid;place-items:center;min-height:138px;color:var(--ny-sub);content:"当前条件下暂无教材明细";font-size:15px
  }
- html[data-ny-shell][data-nymx=on] body .ui-jqgrid .ui-jqgrid-btable tr[data-ny-book-total]>td{font-weight:600;color:#264675;background:#f0f5fc!important}
+ html[data-ny-shell][data-nymx=on] body .ui-jqgrid .ui-jqgrid-btable tr[data-ny-book-total]>td{font-weight:600;color:var(--ny-body);background:var(--ny-header)!important}
 }

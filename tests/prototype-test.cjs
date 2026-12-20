@@ -24,15 +24,19 @@ const sample='<!doctype html><html lang="zh"><meta charset="utf-8"><style>body{m
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || (require('node:fs').existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),headless:true})
  try{
-  const p=await browser.newPage({viewport:{width:1280,height:940}})
+  const p=await browser.newPage({viewport:{width:1280,height:940},colorScheme:'dark'})
   p.setDefaultTimeout(2600)
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   await p.route('**/*',r=>r.fulfill({contentType:'text/html',body:sample}))
   await p.addInitScript({content:'window.GM_getValue=(k,d)=>k==="njupt:usageNotice:1"?true:d;window.GM_setValue=()=>{};\n'+src})
+  await p.goto('https://fixture.invalid/xtgl/login_slogin.html')
+  assert.equal(await p.evaluate(()=>(1.5).toFixed(1)),'overridden')
+  assert.equal(await p.locator('#njupt-miuix').count(),0)
   await p.goto('https://fixture.invalid/xtgl/index_initMenu.html')
   const links=p.locator('#njupt-miuix .link')
   await links.first().waitFor()
+  assert.equal(await links.first().evaluate(n=>getComputedStyle(n).colorScheme),'dark')
   const titles=await links.allTextContents()
   for(const t of all)assert(titles.some(x=>x.startsWith(t)),t)
   assert(titles.some(x=>x.startsWith('课程表')))

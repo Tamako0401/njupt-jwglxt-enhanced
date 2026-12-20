@@ -1,5 +1,6 @@
 import sheet from './surface.css'
 const page=document.documentElement
+export const datePickers='.ui-datepicker,.ui-datepicker-calendar,.datepicker,.layui-laydate,.ui-timepicker-table,.daterangepicker'
 const modal='.modal,.ui-dialog,.modal-backdrop,.ui-widget-overlay,.layui-layer,.layui-layer-shade,.bootbox,.popover,.dropdown-menu,.datepicker,.select2-container--open,.sweet-alert,.sweet-overlay,.swal2-container,.swal-overlay,.jconfirm,[role=alertdialog],[role=dialog],dialog,.toast,.alert,.tooltip,.layui-laydate,.ui-datepicker,.dropdown-backdrop'
 const ignore='script,style,link,meta,noscript,template,input[type=hidden]'
 const ignoredBar='.navbar-brand,.navbar-header,.footer,.footer_jw,.footer_index,.navbar-default:not(:has(.btn,.nav-tabs,input,select,.dropdown-menu,.navbar-right)),.copyright,.page-header>h1:only-child'
@@ -20,7 +21,7 @@ function mark(n){
   for(const [kind,selector] of Object.entries(selectors)){
     if(n.matches(selector)){n.dataset.nyBlock=kind;return}
   }
-  if(n.matches('table')&&!n.closest('.ui-jqgrid,.modal,.table-responsive,.ui-datepicker'))n.dataset.nyBlock='plain'
+  if(n.matches('table')&&!n.closest('.ui-jqgrid,.modal,.table-responsive,'+datePickers))n.dataset.nyBlock='plain'
   else if(n.hasAttribute('data-ny-block'))n.removeAttribute('data-ny-block')
 }
 const pick=Object.values(selectors).join(',')+',table,'+ignoredBar

@@ -1,4 +1,5 @@
 import {schoolSite} from './site.js'
+import {datePickers} from './shell.js'
 import {pdfAction} from './timetable-pdf.js'
 import {liveLists} from './native-lists.js'
 import {enrichCalendar,hideSchoolSwitch} from './course-list.js'
@@ -21,7 +22,7 @@ import {Teleport} from 'vue'
 const rootPage=document.documentElement
 const text=n=>(n?.innerText||n?.textContent||'').trim().replace(/\s+/g,' ')
 const all=(s,n=document)=>[...n.querySelectorAll(s)]
-const special='.modal,.ui-dialog,[role=dialog],.popover,.dropdown-menu,.navbar,.ui-pg-table,.ui-jqgrid-htable,.ui-jqgrid-ftable'
+const special='.modal,.ui-dialog,[role=dialog],.popover,.dropdown-menu,.navbar,.ui-pg-table,.ui-jqgrid-htable,.ui-jqgrid-ftable,'+datePickers
 const kindRules=[
   ['week','个人课表','cal',/课表|xskbcx|kbcx/i],
   ['grade','成绩查询','score',/(?:成绩(?:信息)?|绩点)查询(?:$|[（(【\s])/],
@@ -96,7 +97,7 @@ function jump(node){
 }
 export function mountBusiness({root,topLevel}){
   const style=document.createElement('style')
-  style.textContent=theme.replaceAll(':root',':host')+'\n'+css+'\n'+local+'\n'+calendarCSS+'\n'+workspaceCSS+'\n'+choicesCSS+'\n'+gradeStyles
+  style.textContent=theme+'\n'+css+'\n'+local+'\n'+calendarCSS+'\n'+workspaceCSS+'\n'+choicesCSS+'\n'+gradeStyles
   const target=document.createElement('div')
   target.className='desktop app'+(topLevel?'':' frame')
   root.append(style,target)

@@ -34,7 +34,7 @@
  }
  html[data-ny-shell] body [data-ny-room-query] [data-ny-room-band]:not([hidden],.hidden,.hide,[style*="display:none"],[style*="display: none"]){display:grid!important}
  html[data-ny-shell][data-nymx=on] body [data-ny-room-query] [data-ny-room-column]{
-  border-radius:16px!important;background:#f4f7fc!important;padding:10px 13px 13px!important;align-self:stretch
+  border-radius:16px!important;background:var(--ny-subtle)!important;padding:10px 13px 13px!important;align-self:stretch
  }
  html[data-ny-shell] body [data-ny-room-query] [data-ny-room-group]::before,
  html[data-ny-shell] body [data-ny-room-query] [data-ny-room-group]::after{content:none!important}
@@ -51,19 +51,19 @@
  html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>:is(td,th){
    display:flex!important;align-items:center;justify-content:center;position:static!important;inset:auto!important;
    padding:0!important;width:auto!important;max-width:100%!important;min-width:0!important;min-height:34px;height:auto!important;
-   border:0!important;border-radius:10px!important;box-sizing:border-box!important;background:white!important;
-   font:500 14px/1.4 MiSans,"Microsoft YaHei",system-ui!important;color:#3d5778!important;cursor:pointer
+   border:0!important;border-radius:10px!important;box-sizing:border-box!important;background:var(--ny-surface)!important;
+   font:500 14px/1.4 MiSans,"Microsoft YaHei",system-ui!important;color:var(--ny-body)!important;cursor:pointer
  }
  html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>[data-ny-room-label]{
-   min-height:28px;color:#536983!important;background:none!important;cursor:default;font-weight:600!important
+   min-height:28px;color:var(--ny-body)!important;background:none!important;cursor:default;font-weight:600!important
  }
  html[data-ny-shell] body [data-ny-room-label=title]{grid-area:1 / 1 / 2 / -3;justify-content:flex-start!important}
  html[data-ny-shell] body [data-ny-room-label=clear]{grid-area:1 / -3 / 2 / -1;justify-content:flex-end!important;cursor:pointer!important}
- html[data-ny-shell] body [data-ny-room-label=clear] a{color:#216ae1!important;white-space:nowrap}
+ html[data-ny-shell] body [data-ny-room-label=clear] a{color:var(--ny-blue)!important;white-space:nowrap}
  html[data-ny-shell] body table[data-ny-room-picker] [data-ny-room-label=section]{grid-column:span var(--ny-periods)}
- html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>.selectTH:hover{background:#deebff!important;color:#1463c5!important}
+ html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>.selectTH:hover{background:var(--ny-tint)!important;color:var(--ny-blue)!important}
  html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>.selectTH:is(.ui-selected,.selected,.active,.ui-selecting,.selectTH_selected,[aria-selected=true]){
-   background:#2573ed!important;color:#fff!important;box-shadow:0 3px 9px #2978f21f!important
+   background:var(--ny-primary)!important;color:#fff!important;box-shadow:0 3px 9px #2978f21f!important
  }
  @container room-query (max-width:1199px){
    html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -89,11 +89,11 @@
  /* Keep each pair of related fields together, including the dependent category. */
  html[data-ny-shell][data-nymx=on] body #searchForm[data-ny-room-query]>.row>[class*="col-"]>.form-group:has(#cdlb_id,#qszws,#cdmc){
    display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;
-   background:#f4f7fc!important;border:0!important;border-radius:16px!important;padding:12px 14px 14px!important
+   background:var(--ny-subtle)!important;border:0!important;border-radius:16px!important;padding:12px 14px 14px!important
  }
  html[data-ny-shell][data-nymx=on] body #searchForm[data-ny-room-query] .form-group:has(#cdlb_id,#qszws,#cdmc)>.control-label{
    display:block!important;height:auto!important;text-align:left!important;white-space:nowrap!important;
-   font:600 14px/1.5 MiSans,system-ui!important;color:#536983!important
+   font:600 14px/1.5 MiSans,system-ui!important;color:var(--ny-body)!important
  }
  html[data-ny-shell] body #searchForm[data-ny-room-query] .form-group>div:has(>#cdlb_id,>#qszws){
    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center
@@ -102,14 +102,14 @@
    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)
  }
  html[data-ny-shell] body #searchForm[data-ny-room-query] .form-group>div:has(>#qszws)>span{
-   width:auto!important;height:auto!important;float:none!important;line-height:1.5!important;color:#62758e!important
+   width:auto!important;height:auto!important;float:none!important;line-height:1.5!important;color:var(--ny-sub)!important
  }
  html[data-ny-shell][data-nymx=on] body #searchForm[data-ny-room-query] :is(.chosen-container,.ny-choice-host,#qszws,#jszws,#cdmc){
    float:none!important;width:100%!important;margin:0!important;min-width:0!important
  }
  html[data-ny-shell][data-nymx=on] body #searchForm[data-ny-room-query] :is(#qszws,#jszws,#cdmc,#cdlb_id_chosen .chosen-single,#cdejlb_id_chosen .chosen-single){
    height:40px!important;min-height:40px!important;border:1px solid transparent!important;
-   background:#fff!important;border-radius:12px!important;box-sizing:border-box!important
+   background:var(--ny-surface)!important;border-radius:12px!important;box-sizing:border-box!important
  }
  html[data-ny-shell][data-nymx=on] body #searchForm[data-ny-room-query] :is(#qszws,#jszws,#cdmc):focus{
    border-color:#88b8ff!important;box-shadow:0 0 0 3px #3177ee15!important
@@ -126,6 +126,6 @@
    flex:1 1 min(100%,32em);float:none!important;width:auto!important;height:auto!important;min-width:0!important;
    padding:0!important;white-space:normal!important;text-align:left!important;text-wrap:balance
  }
- html[data-ny-shell][data-nybiz=room] body #alert_zxxqjc .red{color:#506480!important;font:14px/1.6 system-ui!important}
+ html[data-ny-shell][data-nybiz=room] body #alert_zxxqjc .red{color:var(--ny-body)!important;font:14px/1.6 system-ui!important}
  html[data-ny-shell][data-nybiz=room] body #searchForm1 button{margin:0!important;float:none!important}
 }

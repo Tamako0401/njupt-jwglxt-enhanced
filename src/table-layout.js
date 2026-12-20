@@ -1,10 +1,11 @@
 import css from './table-layout.css'
+import {datePickers} from './shell.js'
 import {tagRoomFilter} from './room-filter.js'
 import roomCSS from './room-filter.css'
 
 // Preserve form controls, event delegation, jqGrid row IDs and multi-row headers.
 // Fixed-width grid engines need their own scrolling viewport and column sizing.
-const ignored='.ui-pg-table,.ui-datepicker-calendar,.datepicker table,.layui-laydate table,.ui-timepicker-table,.ui-jqgrid-htable,.ui-jqgrid-ftable,.timetable,.timetable1,.kbtable,#kbtable'
+const ignored='.ui-jqgrid-htable,.ui-jqgrid-ftable,.timetable,.timetable1,.kbtable,#kbtable'
 function heading(cell){
   return cell?.textContent.replace(/\s+/g,' ').trim()||''
 }
@@ -19,7 +20,7 @@ function columnType(name,cell){
   return 'text'
 }
 function transform(table){
-  if(!table.isConnected||table.matches(ignored)||table.closest('.ui-pg-table,.ui-datepicker,.datepicker,.layui-laydate'))return
+  if(!table.isConnected||table.matches(ignored)||table.closest('.ui-pg-table,'+datePickers))return
   if(table.matches('.table-xspj'))return
   if(table.closest('table#myTab,.sccon:has(table#myTab)'))return
   if(table.querySelector('.selectTH')&&table.closest('#searchForm,.form-horizontal,#azcjy_div,#arqjy_div')){

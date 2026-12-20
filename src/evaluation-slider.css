@@ -1,4 +1,4 @@
-:host{display:block;min-width:0;max-width:100%;width:100%;--m-color-primary:#2374ee}
+:host{display:block;min-width:0;max-width:100%;width:100%;--m-color-primary:var(--ny-primary)}
 .scale{box-sizing:border-box;width:100%;min-width:0;padding:5px 0 0;font:14px/1.45 MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif}
 .scale .rail{padding-inline:max(0px,calc(50% / var(--n) - 14px));padding-block:6px}
 .scale .m-slider{
@@ -10,11 +10,11 @@
 .scale .m-slider__thumb{background:white;box-shadow:0 1px 4px #17325040,0 0 0 1px #17325025}
 .scale.blank .m-slider__thumb{visibility:hidden}
 .scale .ticks{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:start;margin-top:2px}
-.ticks button{min-width:0;min-height:34px;max-width:100%;width:auto;cursor:pointer;align-self:start;justify-self:stretch;margin:0 2px;padding:5px 2px;background:transparent;border:0;font:inherit;line-height:1.4;overflow-wrap:anywhere;text-align:center;color:#50617c;border-radius:10px;white-space:normal}
-.ticks button:hover:not(:disabled){background:#f2f6fc}
-.ticks button.highlighted,.ticks button.highlighted:hover{background:#edf1f7;font-weight:600}
+.ticks button{min-width:0;min-height:34px;max-width:100%;width:auto;cursor:pointer;align-self:start;justify-self:stretch;margin:0 2px;padding:5px 2px;background:transparent;border:0;font:inherit;line-height:1.4;overflow-wrap:anywhere;text-align:center;color:var(--ny-body);border-radius:10px;white-space:normal}
+.ticks button:hover:not(:disabled){background:var(--ny-control)}
+.ticks button.highlighted,.ticks button.highlighted:hover{background:var(--ny-control);font-weight:600}
 .ticks button:disabled{cursor:default;opacity:.6}
-.scale .m-slider:focus-visible,.ticks button:focus-visible{outline:2px solid #2374ee;outline-offset:2px}
-.scale .unanswered{color:#6b7d98;text-align:center;font-size:12px;line-height:18px}
+.scale .m-slider:focus-visible,.ticks button:focus-visible{outline:2px solid var(--ny-blue);outline-offset:2px}
+.scale .unanswered{color:var(--ny-sub);text-align:center;font-size:12px;line-height:18px}
 .scale:not(.blank)::after{content:"";display:block;height:18px}
 @media(max-width:580px){.scale{font-size:13px}.ticks button{margin-inline:1px}}

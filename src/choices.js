@@ -2,6 +2,7 @@ import {createApp,h,ref,nextTick,onBeforeUnmount} from 'vue'
 import {MiuixButton,MiuixCard} from 'miuix-vue'
 import theme from 'miuix-vue/style.css'
 import choices from './choices.css'
+import {datePickers} from './shell.js'
 
 export const Choice={
   props:['items','index','label','disabled','onSelect'],
@@ -72,7 +73,7 @@ export function installChoices(){
       }
     }
     for(const s of document.querySelectorAll('select:not([multiple])')){
-      if(s.size>1 || s.closest('.select2-container,.chosen-container')||s.nextElementSibling?.matches('.chosen-container,.select2,.select2-container'))continue
+      if(s.size>1 || s.closest('.select2-container,.chosen-container,'+datePickers)||s.nextElementSibling?.matches('.chosen-container,.select2,.select2-container'))continue
       if(!active.has(s)){
         if(!s.getClientRects().length||s.hidden||s.style.display==='none')continue
         const host=document.createElement('span')
@@ -80,7 +81,7 @@ export function installChoices(){
         if(s.closest('[data-ny-room-query],html[data-ny-retake] #searchForm'))host.dataset.nyChoiceFill=s.matches('#cdlb_id,#cdejlb_id')?'pair':'single'
         const root=host.attachShadow({mode:'open'})
         const style=document.createElement('style')
-        style.textContent=theme.replaceAll(':root',':host')+'\n'+choices
+        style.textContent=theme+'\n'+choices
         const mount=document.createElement('span')
         root.append(style,mount)
         s.before(host)

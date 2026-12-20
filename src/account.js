@@ -23,6 +23,19 @@ function details(){
     content.match(/(?:班级[：: ]*|学院\s*)([A-Za-z0-9\u3400-\u9fff()-]{3,24})/)?.[1]||''
   return {student,college,group}
 }
+function schoolPassword(){
+  const controls=document.querySelectorAll(
+    'a,button,[role=menuitem],[role=link],.navbar-right [onclick],.dropdown-menu [onclick],#xgmm,#btn_xgmm,#changePassword,#updatePassword'
+  )
+  return [...controls].find(node=>{
+    if(node.closest('[disabled],.disabled,[aria-disabled=true],template,[inert],.modal,dialog,[role=dialog],.ui-dialog,.layui-layer'))return false
+    if(node.matches('button:not([type=button])')&&node.form)return false
+    if(/^(xgmm|btn_xgmm|changePassword|updatePassword)$/i.test(node.id))return true
+    return [node.textContent,node.title,node.getAttribute('aria-label')].some(label=>
+      /^(?:修改密码|密码修改|更改密码|修改口令|修改登录密码|changepassword)$/i.test(clean(label).replace(/\s/g,''))
+    )
+  })
+}
 function schoolLogout(){
   const candidates=document.querySelectorAll('.navbar a,.navbar button,.user-menu a,.navbar-right [onclick],.dropdown-menu a,.account a,#logout,#btn_logout,#btnLogout,.logout,a[href*="logout" i],a[href*="login_logout" i]')
   return [...candidates].find(n=>!n.matches('[disabled],.disabled,[aria-disabled=true]') &&
@@ -34,7 +47,7 @@ export function accountButton(root,icon,photo){
   const watch=new MutationObserver(()=>{if(open.value)revision.value++})
   const watchAccount=()=>{
     watch.disconnect()
-    if(open.value)watch.observe(document.body,{childList:true,subtree:true,characterData:true})
+    if(open.value)watch.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','disabled','aria-disabled','title','aria-label']})
   }
   const close=()=>{open.value=false;watchAccount()}
   document.addEventListener('pointerdown',e=>{
@@ -51,6 +64,7 @@ export function accountButton(root,icon,photo){
   return ()=>{
     if(open.value)void revision.value
     const user=open.value?details():null
+    const password=open.value?schoolPassword():null
     const exit=open.value?schoolLogout():null
     return h('div',{class:'account-wrap',onFocusout:event=>{
       if(event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))close()
@@ -61,6 +75,10 @@ export function accountButton(root,icon,photo){
         h(MiuixCard,{},()=>h('div',{class:'account-body'},[
           h('strong',user.student),
           h('dl',[h('dt','学院'),h('dd',user.college||'未提供'),h('dt','班级'),h('dd',user.group||'未提供')]),
+          password?h('button',{type:'button',class:'change-password',onClick:()=>{
+            const control=schoolPassword()
+            if(control){close();control.click()}
+          }},'修改密码'):null,
           h('button',{type:'button',class:'logout',disabled:!exit,title:exit?'退出登录':'当前页面未找到学校退出入口',onClick:()=>{
             const control=schoolLogout()
             if(control){close();control.click()}

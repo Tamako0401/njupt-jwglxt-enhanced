@@ -1,32 +1,32 @@
 .dashboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,2vw,38px);align-items:start}
 .frequent,.weekly{min-width:0}
 .dashboard .week-title{font-size:19px;display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;min-height:32px}
-.week-title button,.week-total button{font-size:14px;color:var(--accent);font-weight:500}
+.week-title button,.week-total button{font-size:14px;color:var(--ny-blue);font-weight:500}
 .dashboard .quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
 .dashboard .grid{grid-template-columns:1fr}
 .dashboard .item{min-height:64px}
-.dashboard .item+.item::before{display:block;content:"";position:absolute;height:1px;inset:0 13px auto 62px;background:var(--line)}
+.dashboard .item+.item::before{display:block;content:"";position:absolute;height:1px;inset:0 13px auto 62px;background:var(--ny-line)}
 .dashboard .block{margin-bottom:15px}
 .dashboard .link{padding-block:9px}
 .week-box{padding:22px}
 .today-label,.week-total,.week-day,.week-course,.what div{display:flex;align-items:center}
 .today-label{justify-content:space-between;gap:8px;flex-wrap:wrap}
 .today-label strong{font-size:21px}
-.today-label span,.week-day{color:var(--sub);font-size:13px}
+.today-label span,.week-day{color:var(--ny-sub);font-size:13px}
 .week-pick{margin:20px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.week-pick button{flex-direction:column;gap:4px;font-size:12px;border-radius:16px;padding:8px 1px;color:var(--sub)}
-.week-pick b{font-size:18px;font-weight:550;color:var(--ink)}
-.week-pick button.today{background:var(--tint);color:var(--accent)}
-.week-pick button[aria-pressed=true]{background:var(--accent);color:white}
+.week-pick button{flex-direction:column;gap:4px;font-size:12px;border-radius:16px;padding:8px 1px;color:var(--ny-sub)}
+.week-pick b{font-size:18px;font-weight:550;color:var(--ny-text)}
+.week-pick button.today{background:var(--ny-tint);color:var(--ny-blue)}
+.week-pick button[aria-pressed=true]{background:var(--ny-primary);color:white}
 .week-pick button[aria-pressed=true] b{color:white}
-.week-pick i{height:5px;width:5px;background:var(--accent)}
+.week-pick i{height:5px;width:5px;background:var(--ny-blue)}
 .week-pick button[aria-pressed=true] i{background:white}
 .week-pick .blank{opacity:0}
 .week-total,.week-day{gap:9px}
-.week-total{font-weight:600;border-top:1px solid var(--line);padding-top:19px}
+.week-total{font-weight:600;border-top:1px solid var(--ny-line);padding-top:19px}
 .week-total button{margin-left:auto}
 .week-day{margin:18px 0 8px}
-.week-day small{color:var(--accent)}
+.week-day small{color:var(--ny-blue)}
 .week-course{gap:18px;margin-bottom:8px;padding:15px;background:var(--base);border-radius:17px;color:var(--deep)}
 .week-course .when{min-width:96px;text-align:center}
 .when small{color:inherit;font-size:12px;margin-top:3px}
@@ -41,20 +41,22 @@
 @media(min-width:1550px){.dashboard .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard .item:nth-child(2)::before{display:none}.dashboard .quick{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1120px){.dashboard{grid-template-columns:1fr}.weekly{grid-row:1}.week-box{padding:16px}.week-course{gap:9px;padding:12px}.week-course .when{min-width:80px}.what{padding-left:10px}}
 .account-wrap{position:relative;flex:none}
-.desktop .page-heading .profile-button{width:42px;height:42px;display:grid;place-items:center;color:var(--accent);background:var(--tint);border-radius:50%}
-.account-pop{position:absolute;z-index:1100;right:0;top:calc(100% + 10px);width:min(320px,calc(100vw - 35px));border-radius:21px;box-shadow:0 16px 60px #10264c2b;border:1px solid var(--line);background:var(--m-color-surface-container)}
+.desktop .page-heading .profile-button{width:42px;height:42px;display:grid;place-items:center;color:var(--ny-blue);background:var(--ny-tint);border-radius:50%}
+.account-pop{position:absolute;z-index:1100;right:0;top:calc(100% + 10px);width:min(320px,calc(100vw - 35px));border-radius:21px;box-shadow:0 16px 60px #10264c2b;border:1px solid var(--ny-line);background:var(--m-color-surface-container)}
 .account-body{padding:22px}
 .account-body strong{font-size:21px;overflow-wrap:anywhere}
 .account-body dl{display:grid;grid-template-columns:48px 1fr;gap:13px 10px;margin:18px 0;line-height:1.6}
-.account-body dt{color:var(--sub)}
+.account-body dt{color:var(--ny-sub)}
 .account-body dd{margin:0;text-align:right;overflow-wrap:anywhere}
-.desktop header .account-body button.logout{width:100%;border-radius:14px;color:#d2343e;background:#fff0f1;font-size:15px;height:42px}
+.desktop header .account-body button:is(.logout,.change-password){width:100%;border-radius:14px;font-size:15px;height:42px}
+.desktop header .account-body button.change-password{margin-bottom:10px;color:var(--ny-blue);background:var(--ny-tint)}
+.desktop header .account-body button.logout{color:var(--ny-danger);background:var(--ny-danger-bg)}
 .account-body button.logout:disabled{opacity:.55}
 .weekly .week-title .semester-toggle{margin-left:auto}
-.semester-editor{padding:16px;border-radius:17px;background:var(--paper);margin:0 0 18px}
+.semester-editor{padding:16px;border-radius:17px;background:var(--ny-bg);margin:0 0 18px}
 .semester-editor label,.semester-editor>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.semester-editor input{padding:9px 13px;border:1px solid var(--line);border-radius:13px;background:var(--m-color-surface-container);color:var(--ink);font-size:15px;margin-left:auto;max-width:100%}
+.semester-editor input{padding:9px 13px;border:1px solid var(--ny-line);border-radius:13px;background:var(--m-color-surface-container);color:var(--ny-text);font-size:15px;margin-left:auto;max-width:100%}
 .semester-editor small,.semester-editor p{display:block;margin:12px 0}
-.semester-editor [role=alert]{color:#cf3931}
+.semester-editor [role=alert]{color:var(--ny-danger)}
 .start-note{padding-top:6px}
 @media(max-width:480px){.week-title{gap:6px!important}.weekly .week-title button{font-size:13px}.semester-editor input{margin:0}}

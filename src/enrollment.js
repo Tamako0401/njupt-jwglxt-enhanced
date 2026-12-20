@@ -162,7 +162,7 @@ function commonRoot(nodes){
 function filterHeader(host,extra,toggle){
   const shadow=host.attachShadow({mode:'open'})
   const sheet=document.createElement('style')
-  sheet.textContent=theme.replaceAll(':root',':host')+'\n'+styles
+  sheet.textContent=theme+'\n'+styles
   const pane=document.createElement('div')
   shadow.append(sheet,pane)
   const view=shallowRef({chips:[],advanced:0})

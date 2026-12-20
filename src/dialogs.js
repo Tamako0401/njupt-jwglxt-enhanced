@@ -1,6 +1,8 @@
-import {noticeRoots,styleNotice,noticeCancel,loadNotices} from './notices.js'
+import {noticeRoots,styleNotice,noticeCancel,loadNotices,loadingRoots,styleLoading} from './notices.js'
 import css from './dialogs.css'
 const selector=noticeRoots
+const statusSelector=loadingRoots+',[data-ny-loading]'
+const watched=selector+','+statusSelector
 const trigger='.close,[data-dismiss=modal],[data-bs-dismiss=modal],.ui-dialog-titlebar-close,.layui-layer-close,.bootstrap-dialog-close-button button'
 const live=el=>el.isConnected&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'
 function topmost(){
@@ -79,10 +81,12 @@ export function installDialogs(){
   }
   function scan(){
     document.querySelectorAll(selector).forEach(enhance)
+    document.querySelectorAll(statusSelector).forEach(styleLoading)
   }
   let scheduled=false
   const observer=new MutationObserver(rs=>{
-    const relevant=rs.some(r=>(r.target.nodeType===1?r.target:r.target.parentElement)?.closest?.(selector)||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches(selector)||n.querySelector(selector))))
+    const relevant=rs.some(r=>(r.target.nodeType===1?r.target:r.target.parentElement)?.closest?.(watched)||
+      [...r.addedNodes].some(n=>n.nodeType===1&&(n.matches(watched)||n.querySelector(watched))))
     if(relevant&&!scheduled){
       scheduled=true
       queueMicrotask(()=>{scheduled=false;scan()})

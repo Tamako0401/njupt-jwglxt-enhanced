@@ -15,11 +15,8 @@ for(const [proto,names] of guardTargets)for(const name of names){
   const fn=proto[name]
   if(typeof fn==='function'&&guardIsNative(fn))guardMethods.push([proto,name,fn])
 }
-function guardRestore(){
+export function guardRestore(){
   for(const [proto,name,fn] of guardMethods)if(proto[name]!==fn){
     try{Object.defineProperty(proto,name,{value:fn,writable:true,configurable:true})}catch{}
   }
 }
-guardRestore()
-document.addEventListener('DOMContentLoaded',guardRestore,true)
-window.addEventListener('load',guardRestore,{once:true})

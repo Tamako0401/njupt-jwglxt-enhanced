@@ -1,12 +1,12 @@
 @media screen{
 html[data-nymx=on][data-ny-shell] body .ny-table-frame{
  max-width:100%;min-width:0;min-height:0;overflow:auto;max-height:72vh;overscroll-behavior-inline:contain;
- background:#fff;border-radius:19px;margin:0 0 18px;scrollbar-width:thin;scrollbar-color:#c2d1e8 transparent;
+ background:var(--ny-surface);border-radius:19px;margin:0 0 18px;scrollbar-width:thin;scrollbar-color:var(--ny-outline) transparent;
  box-shadow:0 2px 14px #223e7008;position:relative;isolation:isolate
 }
 html[data-nymx=on][data-ny-shell] body .ny-table-frame:focus-visible{outline:2px solid #377df5;outline-offset:2px}
 html[data-ny-shell][data-nymx=on] body table[data-ny-layout]:not([data-ny-replaced]){
- border:0!important;background-color:#fff!important;color:#24334b!important;box-shadow:none!important;
+ border:0!important;background-color:var(--ny-surface)!important;color:var(--ny-text)!important;box-shadow:none!important;
  border-collapse:separate!important;border-spacing:0!important;margin:0!important;line-height:1.55!important
 }
 html[data-ny-shell][data-nymx=on] body .ny-table-frame>table[data-ny-layout]:not([data-ny-replaced],[hidden],.hidden,.hide){
@@ -14,43 +14,44 @@ html[data-ny-shell][data-nymx=on] body .ny-table-frame>table[data-ny-layout]:not
 }
 html[data-ny-shell][data-nymx=on] body .ny-table-frame>table[data-ny-layout] thead{position:sticky;top:0;z-index:2}
 html[data-ny-shell][data-nymx=on] body table[data-ny-layout] :is(thead tr,tr[data-ny-head])>:is(th,td){
- text-align:start;background:#edf3fc!important;color:#4a5e7a!important;font-size:13px!important;
+ text-align:start;background:var(--ny-header)!important;color:var(--ny-body)!important;font-size:13px!important;
  font-weight:600!important;line-height:1.45!important;white-space:normal!important;vertical-align:middle!important;
- border:0!important;border-bottom:1px solid #dce6f4!important;box-shadow:none!important;text-shadow:none!important
+ border:0!important;border-bottom:1px solid var(--ny-line)!important;box-shadow:none!important;text-shadow:none!important
 }
 html[data-ny-shell][data-nymx=on] body table[data-ny-layout]:not([data-ny-layout=head],[data-ny-layout=engine])>thead>tr>:is(th,td){
  padding:14px 16px!important;min-width:86px
 }
 html[data-ny-shell][data-nymx=on] body table[data-ny-layout]>tbody>tr:not(.jqgfirstrow,[data-ny-head])>td{
- border:none!important;border-bottom:1px solid #eaf0f6!important;box-shadow:none!important;vertical-align:middle!important;
+ border:none!important;border-bottom:1px solid var(--ny-line)!important;box-shadow:none!important;vertical-align:middle!important;
  line-height:1.6!important;text-overflow:ellipsis!important;white-space:normal;overflow-wrap:normal
 }
 html[data-ny-shell][data-nymx=on] body table[data-ny-layout]:not([data-ny-layout=engine],[data-ny-layout=head])>tbody>tr>td{padding:13px 16px!important;min-width:76px;max-width:460px}
 html[data-ny-shell][data-nymx=on] body table[data-ny-layout=engine]>tbody>tr.jqgrow>td{padding-block:9px!important;min-height:44px;height:auto!important}
-html[data-ny-shell][data-nymx=on] body table[data-ny-layout]>tbody>tr:nth-child(even):not(.jqgfirstrow,.ui-state-highlight,.selected,.success,.warning,.danger,[data-ny-hit],[data-ny-head]){background-color:#f8fafe!important}
-html[data-ny-shell][data-nymx=on] body table[data-ny-layout]>tbody>tr:not(.ui-state-highlight,.selected,[data-ny-hit]):is(:hover,:focus-within)>td{background-color:#eff5ff!important}
+html[data-ny-shell][data-nymx=on] body table[data-ny-layout]>tbody>tr:nth-child(even):not(.jqgfirstrow,.ui-state-highlight,.selected,.active,[aria-selected=true],.success,.warning,.danger,.info,[data-ny-hit],[data-ny-head]){background-color:var(--ny-subtle)!important}
+html[data-ny-shell][data-nymx=on] body table[data-ny-layout]>tbody>tr:not(.ui-state-highlight,.selected,.active,[aria-selected=true],.success,.warning,.danger,.info,[data-ny-hit]):is(:hover,:focus-within)>td:not(.success,.warning,.danger,.info){background-color:var(--ny-hover)!important}
+html[data-ny-shell][data-nymx=on] body table[data-ny-layout]>tbody>tr[aria-selected=true]:not(.success,.warning,.danger,.info,[data-ny-hit])>td{background-color:var(--ny-tint)!important}
 html[data-ny-shell][data-nymx=on] body table[data-ny-layout] tr>[data-ny-column=number]{
  font-variant-numeric:tabular-nums;text-align:right!important;white-space:nowrap!important
 }
-html[data-ny-shell][data-nymx=on] body table[data-ny-layout] tr>[data-ny-column=title]{color:#142744!important;font-weight:550!important}
+html[data-ny-shell][data-nymx=on] body table[data-ny-layout] tr>[data-ny-column=title]{color:var(--ny-text)!important;font-weight:550!important}
 html[data-ny-shell][data-nymx=on] body .ny-table-frame tr>[data-ny-column=title]{min-width:174px!important}
 html[data-ny-shell][data-nymx=on] body .ny-table-frame tr>[data-ny-column=description]{min-width:230px!important}
 html[data-ny-shell][data-nymx=on] body .ny-table-frame tr>[data-ny-column=time]{min-width:141px!important;font-variant-numeric:tabular-nums}
 html[data-ny-shell][data-nymx=on] body table[data-ny-layout] tr>[data-ny-column=action]{text-align:center!important}
-html[data-ny-shell][data-nymx=on] body table[data-ny-layout] [data-ny-column=action] :is(a,button,input[type=button]){display:inline-flex;align-items:center;justify-content:center;min-height:31px;border:0;border-radius:11px;background-color:#e9f2ff;color:#225fc1;padding:6px 12px!important;font-size:13px;font-weight:550;text-decoration:none;margin:3px}
+html[data-ny-shell][data-nymx=on] body table[data-ny-layout] [data-ny-column=action] :is(a,button,input[type=button]){display:inline-flex;align-items:center;justify-content:center;min-height:31px;border:0;border-radius:11px;background-color:var(--ny-tint);color:var(--ny-blue);padding:6px 12px!important;font-size:13px;font-weight:550;text-decoration:none;margin:3px}
 html[data-ny-shell][data-nymx=on] body table[data-ny-layout] [data-ny-column=state]{text-align:center!important;font-size:13px!important}
-html[data-ny-shell][data-nymx=on] body table[data-ny-layout] tr>td[data-ny-status=ok]{color:#067557!important;font-weight:600}
-html[data-ny-shell][data-nymx=on] body table[data-ny-layout] tr>td[data-ny-status=wait]{color:#945411!important;font-weight:600}
-html[data-ny-shell][data-nymx=on] body table[data-ny-layout] tr>td[data-ny-status=bad]{color:#bb2e42!important;font-weight:600}
+html[data-ny-shell][data-nymx=on] body table[data-ny-layout] tr>td[data-ny-status=ok]{color:var(--ny-success)!important;font-weight:600}
+html[data-ny-shell][data-nymx=on] body table[data-ny-layout] tr>td[data-ny-status=wait]{color:var(--ny-warning)!important;font-weight:600}
+html[data-ny-shell][data-nymx=on] body table[data-ny-layout] tr>td[data-ny-status=bad]{color:var(--ny-danger)!important;font-weight:600}
 html[data-ny-shell][data-nymx=on] body table[data-ny-layout] tr>td[data-ny-status]:not([data-ny-status=""])::before{content:"";display:inline-block;width:7px;height:7px;border-radius:10px;background:currentColor;vertical-align:middle;margin-right:7px}
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid .ui-jqgrid-htable th div.ui-jqgrid-sortable{height:auto;line-height:1.5;white-space:normal;overflow-wrap:anywhere;padding-block:9px}
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid :is(.ui-jqgrid-bdiv,.ui-jqgrid-hdiv){scrollbar-width:thin}
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid .ui-pg-table :is(td,.ui-pg-div){padding:5px;border:0!important}
-html[data-ny-shell][data-nymx=on] body .ui-jqgrid .ui-pg-table .ui-pg-button:not(.ui-state-disabled){cursor:pointer;color:#1b66d5!important}
+html[data-ny-shell][data-nymx=on] body .ui-jqgrid .ui-pg-table .ui-pg-button:not(.ui-state-disabled){cursor:pointer;color:var(--ny-blue)!important}
 @media(max-width:720px){
  html[data-ny-shell][data-nymx=on] body .ny-table-frame{max-height:67dvh}
  html[data-ny-shell][data-nymx=on] body .ny-table-frame>table[data-ny-layout]:not([data-ny-replaced],[hidden],.hide,.hidden,[style*="display: none"],[style*="display:none"]){display:table!important;overflow:visible!important}
- html[data-ny-shell][data-nymx=on] body .ny-table-frame table[data-ny-layout=list] tr>:first-child:not([colspan],[rowspan]){position:sticky;left:0;background:#fff;z-index:1;max-width:145px!important;min-width:92px!important}
+ html[data-ny-shell][data-nymx=on] body .ny-table-frame table[data-ny-layout=list] tr>:first-child:not([colspan],[rowspan]){position:sticky;left:0;background:var(--ny-surface);z-index:1;max-width:145px!important;min-width:92px!important}
 }
 }
 @media screen{

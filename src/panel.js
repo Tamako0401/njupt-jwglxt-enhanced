@@ -22,7 +22,6 @@ const paths={
  plus:'M12 3a9 9 0 1 1-.01 0M8 12h8m-4-4v8',
  refresh:'M20 10A8 8 0 1 0 19 16 M20 4v6h-6',
  cross:'M6 6l12 12M18 6 6 18',
- cap:'M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v7',
 }
 function icon(key,size=20,fill=false){
   return h('svg',{viewBox:'0 0 24 24',width:size,height:size,fill:fill?'currentColor':'none',stroke:'currentColor','stroke-width':1.85,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':true},h('path',{d:paths[key]||paths.all}))
@@ -37,7 +36,7 @@ const action=(label,act,type='default')=>h(Button,{type,onClick:act},()=>label)
 export {icon,action,Button,Card,Search,theme,css}
 export function mount({root,read,save,scan,notice}){
   const style=document.createElement('style')
-  style.textContent=theme.replaceAll(':root',':host')+'\n'+css+'\n'+workspaceCSS+'\n'+dashboardCSS
+  style.textContent=theme+'\n'+css+'\n'+workspaceCSS+'\n'+dashboardCSS
   const target=document.createElement('div')
   target.className='desktop'
   root.append(style,target)
@@ -66,10 +65,6 @@ export function mount({root,read,save,scan,notice}){
     },750)
   }
   const page=document.documentElement
-  const dark=matchMedia('(prefers-color-scheme: dark)')
-  const sync=()=>target.classList.toggle('m-theme-dark',dark.matches)
-  sync()
-  dark.addEventListener('change',sync)
   let timer
   const menuSelector='[role=navigation],[role=menu],header,.main-nav,.menu-list,.nav-list,.index_tzgg,.notice,.index_news,.index_gg,.nav,.navbar-nav,.navbar,#cdNav,nav,.dropdown-menu,[role=menu],[role=menubar],#ul_cd,.nav_ul,.menu-list,.top-menu,#menu,.mainnav,.main-nav,.dropdown-toggle,.index_wdyy,.submenu,.menu,.index_wdyy_box'
   const observer=new MutationObserver(records=>{

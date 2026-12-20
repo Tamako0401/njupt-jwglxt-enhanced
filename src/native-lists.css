@@ -1,25 +1,25 @@
-:host{display:block;min-width:0;width:100%;font:14px/1.55 "MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;color:#1e2b44}
+:host{display:block;min-width:0;width:100%;font:14px/1.55 "MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ny-text)}
 *{box-sizing:border-box}
-.m-card{border-radius:21px;--m-card-color:white;--m-card-content-color:#1e2b44}
-.listing{padding:18px 20px 12px;background:#fff;color:#1c2b42}
+.m-card{border-radius:21px;--m-card-color:var(--ny-surface);--m-card-content-color:var(--ny-text)}
+.listing{padding:18px 20px 12px;background:var(--ny-surface);color:var(--ny-text)}
 .list-heading{display:flex;align-items:baseline;gap:12px;padding:0 4px 15px}
 .list-heading strong{font-size:18px;font-weight:600}
-.list-heading span{font-size:13px;color:#687991}
+.list-heading span{font-size:13px;color:var(--ny-sub)}
 .scroll{overflow:auto;max-height:68vh;scrollbar-width:thin;overscroll-behavior-x:contain}
 table{border-collapse:separate;border-spacing:0;width:100%;text-align:left}
 thead{position:sticky;top:0;z-index:2}
-th{background:#f0f4fa;color:#54647e;padding:0}
+th{background:var(--ny-header);color:var(--ny-body);padding:0}
 th:first-child{border-radius:13px 0 0 13px}
 th:last-child{border-radius:0 13px 13px 0}
 button{background:none;border:0;cursor:pointer;padding:12px 14px;text-align:left;white-space:nowrap;color:inherit;font:inherit;font-weight:550}
-button span{color:#8fa2bf;margin-left:8px}
-button:hover,th:not([aria-sort=none]) button{color:#166ee9}
-td{padding:14px;white-space:nowrap;vertical-align:middle;color:#465673;border-bottom:1px solid #edf0f5}
-td.name{font-weight:600;min-width:170px;max-width:320px;color:#172641;white-space:normal}
-td.credits{font-weight:600;color:#176add}
+button span{color:var(--ny-sub);margin-left:8px}
+button:hover,th:not([aria-sort=none]) button{color:var(--ny-blue)}
+td{padding:14px;white-space:nowrap;vertical-align:middle;color:var(--ny-body);border-bottom:1px solid var(--ny-line)}
+td.name{font-weight:600;min-width:170px;max-width:320px;color:var(--ny-text);white-space:normal}
+td.credits{font-weight:600;color:var(--ny-blue)}
 td.time,td.group,td.room{min-width:118px;max-width:290px;white-space:pre-line;overflow-wrap:anywhere}
 tbody tr:last-child td{border:none}
-tbody tr:hover td,tbody tr.chosen td{background:#edf5ff}
+tbody tr:hover td,tbody tr.chosen td{background:var(--ny-tint)}
 :host(.ny-list-interactive) .listing{padding-bottom:0}
 :host(.ny-list-interactive) .m-card{border-radius:20px 20px 0 0}
 @media(max-width:700px){.listing{padding:12px 10px}.list-heading strong{font-size:16px}td{padding:11px}td.name{min-width:130px;max-width:165px}button{padding:10px}}

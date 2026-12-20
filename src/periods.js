@@ -94,12 +94,14 @@ export function scheduleEditor(){
 }
 
 // The same normalized name selects the same hue across weeks and semesters.
-export function courseStyle(title){
+export function courseHue(title){
   const id=title.normalize('NFKC').replace(/\s+/g,'').replace(/[(（](单周|双周|单|双)[)）]$/,'').toLowerCase()
   let hash=2166136261
   for(const c of id)hash=Math.imul(hash^c.codePointAt(0),16777619)
   hash=Math.imul(hash^(hash>>>16),0x7feb352d)
   hash=Math.imul(hash^(hash>>>15),0x846ca68b)
-  const hue=((hash^(hash>>>16))>>>0)%360
-  return {'--base':'hsl('+hue+' 80% 94%)','--accent':'hsl('+hue+' 69% 44%)','--deep':'hsl('+hue+' 70% 25%)'}
+  return ((hash^(hash>>>16))>>>0)%360
+}
+export function courseStyle(title){
+  return {'--course-hue':courseHue(title)}
 }

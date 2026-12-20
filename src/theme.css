@@ -1,0 +1,179 @@
+/* Shared by the school DOM and the script's shadow roots. */
+html:is([data-nymx=on],[data-ny-login]) {
+  --ny-bg: #f5f6f9;
+  --ny-emblem: #0b3190;
+  --ny-rail: #edf0f6;
+  --ny-surface: #fff;
+  --ny-subtle: #f7f9fd;
+  --ny-control: #f0f3f8;
+  --ny-header: #edf3fc;
+  --ny-line: #e8edf5;
+  --ny-outline: #aab7cb;
+  --ny-text: #172237;
+  --ny-body: #455770;
+  --ny-sub: #62728a;
+  --ny-blue: #1666d5;
+  --ny-primary: #2168d8;
+  --ny-tint: #e7f0ff;
+  --ny-hover: #eff5ff;
+  --ny-success: #067456;
+  --ny-success-bg: #ddf7ed;
+  --ny-danger: #b63043;
+  --ny-danger-bg: #ffecee;
+  --ny-warning: #89500b;
+  --ny-warning-bg: #fff1da;
+  --ny-purple: #6747bd;
+  --ny-purple-bg: #ece5ff;
+  --ny-glass: #ffffffbd;
+  --ny-backdrop: #111e33;
+  --ny-overlay: #16294355;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  html:is([data-nymx=on],[data-ny-login]) {
+    color-scheme: dark;
+    --ny-bg: #121316;
+    --ny-emblem: #fff;
+    --ny-rail: #1b1d23;
+    --ny-surface: #22242a;
+    --ny-subtle: #1c1e24;
+    --ny-control: #30343e;
+    --ny-header: #2b303b;
+    --ny-line: #3a414e;
+    --ny-outline: #8795aa;
+    --ny-text: #f4f6fb;
+    --ny-body: #ced7e6;
+    --ny-sub: #b0bbce;
+    --ny-blue: #91c1ff;
+    --ny-tint: #21395c;
+    --ny-hover: #2b374b;
+    --ny-success: #73e3bf;
+    --ny-success-bg: #163e35;
+    --ny-danger: #ff9ba8;
+    --ny-danger-bg: #482730;
+    --ny-warning: #ffcb80;
+    --ny-warning-bg: #45321e;
+    --ny-purple: #c7b0ff;
+    --ny-purple-bg: #382d53;
+    --ny-glass: #171d29bd;
+    --ny-backdrop: #02050a;
+    --ny-overlay: #02050a99;
+    background-color: var(--ny-bg);
+  }
+
+  /* Bootstrap, jqGrid and Chosen also supply their own light surfaces. */
+  html[data-nymx=on] :is(.panel,.panel-body,.modal-content,.modal-body,.ui-dialog-content,
+    .layui-layer-content,.well,.list-group-item,.ui-widget-content,.ui-widget-header,.tab-content,
+    .chosen-results,.select2-results,.dropdown-menu,.ui-datepicker,.popover-content) {
+    color: var(--ny-text);
+    background-color: var(--ny-surface);
+    border-color: var(--ny-line);
+  }
+  html[data-nymx=on] :is(.form-control,.input-group-addon,.chosen-single,.chosen-search input,
+    .select2-selection,.ui-pg-selbox,.ui-pg-input) {
+    color: var(--ny-text);
+    background-color: var(--ny-control);
+    border-color: var(--ny-line);
+  }
+  html[data-nymx=on] :is(.chosen-container,.select2-container) :is(.chosen-single,.chosen-drop,.select2-selection__rendered) {
+    color: var(--ny-text);
+    background-image: none;
+    text-shadow: none;
+  }
+  html[data-nymx=on] :is(.table-striped>tbody>tr:nth-of-type(odd),.ui-jqgrid .ui-priority-secondary) {
+    background-color: var(--ny-subtle);
+  }
+  html[data-nymx=on] :is(.table-hover>tbody>tr:hover,.ui-state-hover) {
+    background-color: var(--ny-hover);
+  }
+  html[data-nymx=on] :is(.ui-jqgrid tr.jqgrow,.form-group label,.table td) {
+    color: inherit;
+  }
+  html[data-nymx=on] :is(a:not(.btn,.label),.text-primary,.text-info) {color:var(--ny-blue)}
+  html[data-nymx=on] :is(.text-muted,.help-block) {color:var(--ny-sub)}
+  html[data-nymx=on] :is(input,textarea)::placeholder {color:var(--ny-sub)!important}
+  html[data-nymx=on] :is(.text-danger,.red,.has-error .help-block) {color:var(--ny-danger)}
+  html[data-nymx=on] .text-success {color:var(--ny-success)}
+  html[data-nymx=on] .text-warning {color:var(--ny-warning)}
+  html[data-nymx=on] :is(.table tr,.table td,.table th,.alert).success,
+  html[data-nymx=on] :is(.table tr.success>td,.alert-success) {
+    background-color: var(--ny-success-bg);
+    color: var(--ny-success);
+  }
+  html[data-nymx=on] :is(.table tr,.table td,.table th,.alert).danger,
+  html[data-nymx=on] :is(.table tr.danger>td,.alert-danger) {
+    background-color: var(--ny-danger-bg);
+    color: var(--ny-danger);
+  }
+  html[data-nymx=on] :is(.table tr,.table td,.table th,.alert).warning,
+  html[data-nymx=on] :is(.table tr.warning>td,.alert-warning) {
+    background-color: var(--ny-warning-bg);
+    color: var(--ny-warning);
+  }
+  html[data-nymx=on] :is(.table tr,.table td,.table th,.alert).info,
+  html[data-nymx=on] :is(.table tr.info>td,.alert-info) {
+    background-color: var(--ny-tint);
+    color: var(--ny-blue);
+  }
+
+  html[data-nymx=on] :is(.breadcrumb,.popover,.popover-title,pre,.progress,.ui-menu,.ui-tooltip) {
+    background:var(--ny-control);color:var(--ny-text);border-color:var(--ny-line);
+  }
+  html[data-nymx=on] :is(.breadcrumb>.active,.dropdown-header),html[data-nymx=on] .breadcrumb>li+li::before {color:var(--ny-sub)}
+  html[data-nymx=on] :is(hr,.pagination>li>a,.pagination>li>span,.alert) {border-color:var(--ny-line)}
+  html[data-nymx=on] .dropdown-menu .divider {background:var(--ny-line)}
+  html[data-nymx=on] :is(.badge,.progress-bar) {background:var(--ny-primary);color:white}
+  html[data-nymx=on] :is(.progress-bar-success,.label-success) {background:var(--ny-success-bg);color:var(--ny-success)}
+  html[data-nymx=on] :is(.progress-bar-danger,.label-danger) {background:var(--ny-danger-bg);color:var(--ny-danger)}
+  html[data-nymx=on] :is(.btn-warning,.progress-bar-warning,.label-warning,mark) {
+    background:var(--ny-warning-bg);color:var(--ny-warning);
+  }
+  html[data-nymx=on] .has-error :is(.help-block,.control-label,.form-control-feedback) {color:var(--ny-danger)!important}
+  html[data-nymx=on] .has-error :is(.form-control,.input-group-addon) {border-color:var(--ny-danger)}
+  html[data-nymx=on] :is(.dropdown-menu>li>a,.chosen-results li,.select2-results__option) {color:var(--ny-text)}
+  html[data-nymx=on] :is(.dropdown-menu>.active>a,.list-group-item.active,.btn-default.active,.btn-default:active,
+    .chosen-container .chosen-results li.highlighted,.select2-container .select2-results__option--highlighted[aria-selected],
+    .select2-container .select2-results__option--highlighted.select2-results__option--selectable,.ui-menu .ui-state-active) {
+    background:var(--ny-primary);color:white;border-color:var(--ny-primary);text-shadow:none;
+  }
+  html[data-nymx=on] :is(.dropdown-menu>li:not(.disabled)>a:is(:hover,:focus),.nav-tabs>li>a:hover,
+    .chosen-container-multi .chosen-choices li.search-choice,.select2-container .select2-selection__choice,
+    .select2-container .select2-results__option:is([aria-selected=true],.select2-results__option--selected):not(.select2-results__option--highlighted)) {
+    color:var(--ny-blue);background:var(--ny-tint);border-color:var(--ny-line);box-shadow:none;
+  }
+  html[data-nymx=on] :is(.select2-selection__choice__remove,.select2-selection__placeholder,
+    .chosen-container .chosen-results .no-results,.chosen-container .chosen-results li.disabled-result,
+    .select2-container .select2-results__option[aria-disabled=true],.dropdown-menu>.disabled>a) {
+    color:var(--ny-sub);background:transparent;
+  }
+  html[data-nymx=on] .chosen-container .chosen-choices {background-image:none}
+  html[data-nymx=on] .chosen-container .chosen-choices li.search-field input[type=text] {color:var(--ny-text)!important}
+  html[data-nymx=on] .chosen-container .chosen-results li.active-result em {background:var(--ny-warning-bg);color:var(--ny-warning)}
+  html[data-nymx=on] :is(.chosen-single div b,.search-choice-close,.ui-datepicker .ui-icon) {filter:brightness(2)}
+  html[data-nymx=on] .pagination>.disabled>:is(a,span) {opacity:.6}
+
+  /* Calendars can be appended directly to the body after opening a form. */
+  html[data-nymx=on] :is(.datepicker,.daterangepicker,.daterangepicker .calendar-table,.layui-laydate,
+    .layui-laydate .layui-laydate-list,.ui-datepicker .ui-widget-header) {
+    background:var(--ny-surface);border-color:var(--ny-line);color:var(--ny-text);
+  }
+  html[data-nymx=on] :is(.ui-datepicker .ui-state-default,.datepicker td.day,.layui-laydate td,
+    .layui-laydate-header :is(i,span),.layui-laydate-footer span) {
+    background:var(--ny-surface);border-color:var(--ny-line);color:var(--ny-text);text-shadow:none;
+  }
+  html[data-nymx=on] :is(.datepicker td:is(.old,.new,.disabled),.layui-laydate td:is(.laydate-day-prev,.laydate-day-next)) {
+    color:var(--ny-sub);opacity:.7;
+  }
+  html[data-nymx=on] :is(.datepicker td.today,.ui-datepicker .ui-state-highlight) {
+    background:var(--ny-warning-bg);color:var(--ny-warning);
+  }
+  html[data-nymx=on] :is(.ui-datepicker .ui-state-hover,.datepicker td.day:not(.disabled):hover,
+    .datepicker td.range,.datepicker td span:hover,.daterangepicker td.in-range,.daterangepicker td.available:hover,
+    .layui-laydate td:hover,.layui-laydate-list li:hover) {
+    background:var(--ny-tint)!important;color:var(--ny-blue)!important;
+  }
+  html[data-nymx=on] :is(.ui-datepicker .ui-state-active,.datepicker td:is(.active,.selected),
+    .datepicker td span.active,.layui-laydate .layui-this,.daterangepicker td.active) {
+    background:var(--ny-primary)!important;color:white!important;text-shadow:none;
+  }
+}

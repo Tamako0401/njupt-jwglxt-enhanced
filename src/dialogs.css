@@ -1,4 +1,20 @@
 @media screen{
+html[data-nymx=on] :is(.modal-content,.ui-dialog-content,.layui-layer-content):has(input[type=password]){
+ background:var(--ny-surface);color:var(--ny-text);border-color:var(--ny-line);border-radius:20px
+}
+html[data-nymx=on] :is(.modal,.ui-dialog,.layui-layer):has(input[type=password]) :is(.form-horizontal,.modal-body,.form-group){
+ background:var(--ny-surface);color:var(--ny-text);border-color:var(--ny-line)
+}
+html[data-nymx=on] :is(.modal,.ui-dialog,.layui-layer):has(input[type=password]) input:not([type=hidden],[type=button],[type=submit],[type=checkbox],[type=radio]){
+ background-color:var(--ny-control);color:var(--ny-text);border:1px solid var(--ny-line);border-radius:12px;
+ padding:9px 12px;min-height:42px;max-width:100%;box-sizing:border-box
+}
+html[data-nymx=on] :is(.modal,.ui-dialog,.layui-layer) input[type=password]:focus-visible{
+ outline:2px solid var(--ny-blue);outline-offset:1px
+}
+html[data-nymx=on] :is(.modal,.ui-dialog,.layui-layer):has(input[type=password]) .help-block{color:var(--ny-sub)}
+:where(html[data-nymx=on] .modal[data-ny-dialog]){z-index:1050}
+:where(html[data-nymx=on] .modal-backdrop:is(.in,.show)){position:fixed;inset:0;z-index:1040}
 html[data-nymx=on] body .modal[data-ny-dialog]{
  position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;
  overflow:auto!important;box-sizing:border-box!important;padding:0!important;overscroll-behavior:contain
@@ -10,7 +26,7 @@ html[data-nymx=on] body .modal[data-ny-dialog] .modal-dialog{
 html[data-nymx=on] body .modal[data-ny-dialog=data] .modal-dialog{width:min(1510px,94vw)!important}
 html[data-nymx=on] body .modal[data-ny-dialog] .modal-content{
  display:flex;flex-direction:column;min-height:0!important;max-height:90dvh!important;overflow:hidden!important;
- width:100%!important;box-sizing:border-box!important;background:white
+ width:100%!important;box-sizing:border-box!important;background:var(--ny-surface)
 }
 html[data-nymx=on] body [data-ny-dialog] :is(.modal-header,.ui-dialog-titlebar,.layui-layer-title){
  position:relative!important;display:block!important;flex:none;min-height:56px!important;box-sizing:border-box;
@@ -31,7 +47,7 @@ html[data-nymx=on][data-ny-shell] body [data-ny-dialog] button.ny-dismiss,
 html[data-nymx=on] body [data-ny-dialog] button.ny-dismiss{
  display:grid!important;place-items:center!important;position:absolute!important;top:11px!important;right:14px!important;
  z-index:8!important;inset-inline-end:14px!important;border:0!important;border-radius:50%!important;padding:0!important;
- width:36px!important;height:36px!important;min-height:36px!important;background:#eff2f7!important;color:#334865!important;
+ width:36px!important;height:36px!important;min-height:36px!important;background:var(--ny-control)!important;color:var(--ny-body)!important;
  cursor:pointer!important;font:400 24px/1 system-ui!important;pointer-events:auto!important;opacity:1!important
 }
 html[data-nymx=on] body [data-ny-dialog] .ny-dismiss:hover{filter:brightness(.92)}

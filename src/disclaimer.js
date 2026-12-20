@@ -51,13 +51,13 @@ export function usageNotice(root,read,save){
 }
 const noticeCSS=
 '.desktop.ny-disclaimer{display:contents}'+
-'.usage-notice{box-sizing:border-box;width:min(465px,calc(100vw - 30px));max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;margin:auto;background:white;color:#17263c;padding:26px;border:0;border-radius:26px;box-shadow:0 24px 84px #14243833;font:15px/1.65 MiSans,"Microsoft YaHei",system-ui,sans-serif;text-align:left}'+
-'.usage-notice::backdrop{background:rgba(19,34,55,.4);backdrop-filter:blur(4px)}'+
-'.usage-symbol{display:grid;place-items:center;border-radius:16px;width:44px;height:44px;background:#fff1da;color:#b76a00;font:700 25px/1 system-ui;margin:0 auto 14px}'+
+'.usage-notice{box-sizing:border-box;width:min(465px,calc(100vw - 30px));max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;margin:auto;background:var(--ny-surface);color:var(--ny-text);padding:26px;border:0;border-radius:26px;box-shadow:0 24px 84px #14243833;font:15px/1.65 MiSans,"Microsoft YaHei",system-ui,sans-serif;text-align:left}'+
+'.usage-notice::backdrop{background:var(--ny-overlay);backdrop-filter:blur(4px)}'+
+'.usage-symbol{display:grid;place-items:center;border-radius:16px;width:44px;height:44px;background:var(--ny-warning-bg);color:var(--ny-warning);font:700 25px/1 system-ui;margin:0 auto 14px}'+
 '.usage-notice h2{color:inherit;text-align:center;font-size:21px;font-weight:650;margin:0 0 14px}'+
-'.usage-notice p{color:#495a74;line-height:1.65;margin:10px 0;font-size:14px}'+
-'.usage-check{border-radius:16px;background:#edf4ff;padding:13px 16px;margin:16px 0 12px;color:#185fb8}'+
-'.usage-check p{color:#365a89;margin:4px 0 0}'+
-'.usage-notice .usage-liability{font-size:13px;color:#67758d;margin-bottom:19px}'+
-'.usage-notice .m-button{width:100%;height:46px;min-height:46px;display:flex;border-radius:15px;background:#2270ed;color:white;font-size:16px}'+
+'.usage-notice p{color:var(--ny-body);line-height:1.65;margin:10px 0;font-size:14px}'+
+'.usage-check{border-radius:16px;background:var(--ny-tint);padding:13px 16px;margin:16px 0 12px;color:var(--ny-blue)}'+
+'.usage-check p{color:var(--ny-body);margin:4px 0 0}'+
+'.usage-notice .usage-liability{font-size:13px;color:var(--ny-sub);margin-bottom:19px}'+
+'.usage-notice .m-button{width:100%;height:46px;min-height:46px;display:flex;border-radius:15px;background:var(--ny-primary);color:white;font-size:16px}'+
 '@media(max-width:480px){.usage-notice{padding:20px}.usage-notice h2{font-size:20px}}'

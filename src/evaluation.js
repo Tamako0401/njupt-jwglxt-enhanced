@@ -40,7 +40,7 @@ function mountSlider(container,initial){
   host.className='ny-eval-scale'
   const root=host.attachShadow({mode:'open'})
   const css=document.createElement('style')
-  css.textContent=theme.replaceAll(':root',':host')+'\n'+sliderStyle
+  css.textContent=theme+'\n'+sliderStyle
   const target=document.createElement('div')
   root.append(css,target)
   const state=shallowRef(initial)

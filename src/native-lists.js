@@ -36,7 +36,7 @@ function mountList(){
   host.className='ny-output ny-list-host'
   const root=host.attachShadow({mode:'open'})
   const css=document.createElement('style')
-  css.textContent=theme.replaceAll(':root',':host')+'\n'+listStyle
+  css.textContent=theme+'\n'+listStyle
   const target=document.createElement('div')
   root.append(css,target)
   const current=shallowRef(null),sort=ref(-1),desc=ref(false)

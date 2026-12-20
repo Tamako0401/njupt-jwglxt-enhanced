@@ -1,4 +1,5 @@
 import {homepage,siteURL,sitePath} from './site.js'
+import emblem from './njupt.svg'
 import { h,ref,shallowRef,nextTick } from 'vue'
 import { MiuixSearchBar as Search,MiuixButton as Button } from 'miuix-vue'
 
@@ -176,7 +177,7 @@ export function groupIcon(label){
 export function rail({icon,rows,favorites,groups,active,onPick,opened,direct=false,sub=()=>null,mobileOpen=false}){
   const nav=(label,img,count)=>h('button',{type:'button',class:'navitem','aria-pressed':active===label,onClick:()=>onPick(label)},[icon(img),label,h('small',String(count))])
   return h('aside',{class:['shared-rail',{'direct-rail':direct,revealed:mobileOpen}]},[
-    h('div',{class:'brand'},[h('i',icon('cap',25)),h('div',['南邮教务',h('small','南京邮电大学')])]),
+    h('div',{class:'brand'},[h('span',{class:'ny-emblem',innerHTML:emblem}),h('div',['教务系统',h('small','南京邮电大学')])]),
     h('nav',[nav('全部功能','all',rows.length),nav('我的收藏','star',favorites.length),sub('我的收藏'),h('hr'),
       ...groups.flatMap(g=>[nav(g,groupIcon(g),rows.filter(x=>x.group===g).length),sub(g)]),opened])
   ])
