@@ -6,8 +6,7 @@ import panelCSS from './panel.css'
 import calendarCSS from './calendar.css'
 import examCSS from './exam-view.css'
 import {courseStyle} from './periods.js'
-import {icon} from './panel.js'
-import {homepage} from './site.js'
+import {specialHeading} from './special-heading.js'
 
 const clean=value=>String(value==null?'':value).replace(/\s+/g,' ').trim()
 const weekNames=['周一','周二','周三','周四','周五','周六','周日']
@@ -93,6 +92,7 @@ export function mountExamView({host}){
   const mount=document.createElement('div')
   mount.className='desktop app exam-page'
   shadow.append(style,mount)
+  const heading=specialHeading(host,'cal')
 
   const mobile=matchMedia('(max-width: 720px)')
   let saved=''
@@ -295,13 +295,12 @@ export function mountExamView({host}){
         const total=all.length
         const originalOpen=showOriginal.value
         return h('div',{class:'exam-workspace'},[
+          heading(),
           h('div',{class:'exam-head-row'},[
             h('div',{class:'exam-head-text'},[
-              h('h1',[icon('cal',24),'考试安排']),
               h('p',{class:'exam-sub'},`${termLabel.value?termLabel.value+' · ':''}${data.value.multiple?'本页':'共'} ${total} 场考试 · ${upcoming} 场未结束${q?` · 筛选后 ${filtered.length} 场`:''}`)
             ]),
             h('div',{class:'exam-top-actions'},[
-              window===window.top?h('a',{href:homepage},'教务首页'):null,
               h(Button,{onClick:()=>document.querySelector('#searchForm')?.scrollIntoView({block:'center'})},()=>'查询条件'),
               document.querySelector('#btn_dc')?h(Button,{onClick:()=>document.querySelector('#btn_dc')?.click()},()=>'导出'):null,
               h(Button,{onClick:showOriginalBlock},()=>originalOpen?'收起原表格':'查看原表格')

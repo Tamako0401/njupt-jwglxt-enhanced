@@ -25,12 +25,14 @@ function mountSpecial(kind,page,style){
   try{
     style.textContent+='\n'+require('./special-page.css')
     page.dataset.nybiz=kind
+    if(topLevel)page.setAttribute('data-ny-special-nav','')
     if(kind==='exam')require('./exam-view.js').mountExamView({host})
     else require('./study-view.js').mountStudyView({host})
     page.setAttribute(`data-ny-${kind}-page`,'on')
     require('./dialogs.js').installDialogs()
   }catch(err){
     host.remove()
+    page.removeAttribute('data-ny-special-nav')
     page.removeAttribute(`data-ny-${kind}-page`)
     console.warn('[教务系统] 保留学校原页面',err)
   }
@@ -58,7 +60,7 @@ function styleLogin(){
 }
 function start(){
   if(unrelatedVPN||!document.body||!/html/i.test(document.contentType))return
-  if(!topLevel&&['ny-week-source','ny-gpa-source'].includes(window.name))return
+  if(!topLevel&&['ny-week-source','ny-gpa-source','ny-menu-source'].includes(window.name))return
   const path=sitePath(location)
   if(schoolSite&&/^\/xtgl\/login_slogin\.html\/?$/i.test(path))return styleLogin()
   if(/login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(path))return

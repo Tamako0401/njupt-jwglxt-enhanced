@@ -24,7 +24,7 @@ function course(code,name,status,year,term,credit,grade=''){
     <td name="xf" xdzt="${status}">${status===4?credit:0}</td><td>${year}</td><td>${term}</td></tr>`
 }
 function courseTable(rows){return `<div class="more_con"><table><thead><tr><th>状态</th><th>课程号</th><th></th><th>课程名称</th><th>课程性质</th><th>最高成绩</th><th>计划学分</th><th>获得学分</th><th>建议修读学年</th><th>学期</th></tr></thead><tbody>${rows}</tbody></table></div>`}
-function title(id,label,req,got){return `<div class="title" xfyqjd_id="${id}"><p class="title1" ${req==null?'':`yqzdxf="${req}" yxxf="${got}"`}>${label}</p></div>`}
+function title(id,label,req,got){return `<div class="title" xfyqjd_id="${id}"><p class="title1" ${req==null?'':`yqzdxf="${req}" yxxf="${got}"`}>${label}${id==='basic'?'<span class="zt1">并且</span>':''}${id==='practice'?'<a class="more">共（<font name="zms">5</font>）门 通过（<font name="yxmc">4</font>）门</a>':''}</p></div>`}
 function plan(){
   document.getElementById('information').innerHTML=`<ul class="treeview">
     <li>${title('root','示例培养方案')}<ul>

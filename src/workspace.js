@@ -1,4 +1,5 @@
-import {homepage,siteURL,sitePath} from './site.js'
+import {homepage,siteURL,sitePath,sameSite,schoolSite} from './site.js'
+import {scan} from './menu.js'
 import emblem from './njupt.svg'
 import { h,ref,shallowRef,nextTick } from 'vue'
 import { MiuixSearchBar as Search,MiuixButton as Button } from 'miuix-vue'
@@ -126,32 +127,53 @@ export function independentNav(icon){
     write(requestKey,{key:row.key,time:Date.now()})
     location.assign(homepage)
   }
+  let frame=null,timer=0,poll=0
+  function stopLoading(){
+    clearTimeout(timer)
+    clearInterval(poll)
+    frame?.remove()
+    frame=null
+  }
   function updateRows(){
     const newest=read(catalogKey,[])
-    if(Array.isArray(newest))rows.value=newest
+    if(Array.isArray(newest)&&newest.length){
+      rows.value=newest
+      stopLoading()
+    }
+  }
+  function fetchMenu(){
+    if(!schoolSite||frame||rows.value.length)return
+    // Read the school's menu in place without mounting another workspace.
+    const source=document.createElement('iframe')
+    frame=source
+    source.name='ny-menu-source'
+    source.title='教务功能目录'
+    source.hidden=true
+    source.inert=true
+    source.style.setProperty('display','none','important')
+    const check=()=>{
+      if(frame!==source)return
+      const doc=source.contentDocument
+      if(!doc?.body||!sameSite(doc.location)||sitePath(doc.location)!==sitePath(new URL(homepage)))return
+      const {items}=scan(doc)
+      if(!items.length)return
+      rows.value=items.map(({key,title,path,group})=>({key,title,path,group}))
+      remember(rows.value)
+      stopLoading()
+    }
+    source.addEventListener('load',()=>{
+      if(frame!==source)return
+      check()
+      if(frame===source&&!poll)poll=setInterval(check,350)
+    })
+    timer=setTimeout(stopLoading,10000)
+    source.src=homepage
+    document.body.appendChild(source)
   }
   window.addEventListener('storage',e=>{if(e.key===catalogKey)updateRows()})
-  window.addEventListener('pageshow',updateRows)
-  let requested=false
-  function fetchMenu(){
-    if(requested||rows.value.length)return
-    requested=true
-    const frame=document.createElement('iframe')
-    frame.hidden=true
-    frame.title='教务功能目录'
-    frame.addEventListener('load',()=>{
-      let ticks=0
-      const check=()=>{
-        const updated=read(catalogKey,[])
-        if(updated.length){rows.value=updated;frame.remove();return}
-        if(++ticks<15)setTimeout(check,250)
-        else {frame.remove();requested=false}
-      }
-      check()
-    },{once:true})
-    frame.src=homepage
-    document.body.appendChild(frame)
-  }
+  window.addEventListener('pagehide',stopLoading)
+  window.addEventListener('pageshow',()=>{updateRows();fetchMenu()})
+  nextTick(fetchMenu)
   return ()=>{
     const q=term.value.trim()
     const found=rows.value.filter(x=>matches(x,q))
@@ -165,8 +187,7 @@ export function independentNav(icon){
         q?h('div',{class:'direct-found'},found.length?found.map(link):'未找到匹配的功能'):null
       ]),
       rail({icon,rows:rows.value,favorites:starred,groups,active:opened.value,onPick:pick,direct:true,mobileOpen:mobileOpen.value,
-        sub:g=>opened.value===g?(g==='我的收藏'?starred:rows.value.filter(x=>x.group===g)).map(link):null,
-        opened:!rows.value.length?h(Button,{onClick:fetchMenu},()=>'读取学校菜单'):null})
+        sub:g=>opened.value===g?(g==='我的收藏'?starred:rows.value.filter(x=>x.group===g)).map(link):null})
     ])
   }
 }

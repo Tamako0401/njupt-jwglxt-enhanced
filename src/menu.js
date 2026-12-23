@@ -9,7 +9,7 @@ function name(el){
   const raw=el.querySelector(sections)?direct:el.textContent
   return compact(raw)||compact(el.getAttribute('aria-label')||el.title||el.querySelector('img')?.alt)
 }
-function findGroups(){
+function findGroups(doc){
   const groups=new Map()
   function add(group,box){
     group=compact(group).replace(/[▾▼⌄]$/,'').trim()
@@ -17,7 +17,7 @@ function findGroups(){
     if(!groups.has(box))groups.set(box,group)
   }
   // Standard Bootstrap menus and Zhengfang's nested menu lists.
-  for(const box of document.querySelectorAll('.dropdown-menu,'+bars.split(',').map(s=>s+' li > :is('+sections+')').join(','))){
+  for(const box of doc.querySelectorAll('.dropdown-menu,'+bars.split(',').map(s=>s+' li > :is('+sections+')').join(','))){
     if(box.parentElement.closest('.dropdown-menu,[role=menu],.navbar-right,.user-info,.user-menu,.navbar-user,.profile,.account'))continue
     const owner=box.parentElement
     const toggle=owner.querySelector(':scope > .dropdown-toggle,:scope > a,:scope > button,:scope > span')||box.previousElementSibling
@@ -26,11 +26,11 @@ function findGroups(){
     add(name(toggle),box)
   }
   // Variations with div wrappers or an aria-controls link to a detached popup.
-  for(const toggle of document.querySelectorAll('a,button,dt,span,[aria-controls],.dropdown-toggle')){
+  for(const toggle of doc.querySelectorAll('a,button,dt,span,[aria-controls],.dropdown-toggle')){
     const title=name(toggle).replace(/\s/g,'')
     if(!title||!toggle.matches('[aria-controls],.dropdown-toggle,[aria-haspopup=true]') && !toggle.closest(bars))continue
     let holder=toggle
-    let box=document.getElementById(toggle.getAttribute('aria-controls')||'')
+    let box=doc.getElementById(toggle.getAttribute('aria-controls')||'')
     for(let i=0;!box && holder && i<3;i++,holder=holder.parentElement){
       const next=holder.nextElementSibling
       if(next && (next.matches(sections) || next.matches('div,dd') && next.querySelector(triggers) && !next.querySelector('.dropdown-toggle')))box=next
@@ -40,8 +40,8 @@ function findGroups(){
   }
   return groups
 }
-export function scan(){
-  const groups=findGroups(),items=[],counts=new Map(),seen=new Set()
+export function scan(doc=document){
+  const groups=findGroups(doc),items=[],counts=new Map(),seen=new Set()
   for(const [box,group] of groups){
     const rows=[]
     for(const node of box.querySelectorAll(triggers)){
@@ -76,12 +76,12 @@ export function scan(){
   // and shortcuts shown only in the personal applications grid.
   const nav=menuRoots
   const controls='a,button,[role=menuitem],[data-url],[data-href],[data-gnmkdm],[data-mkid],[onclick]'
-  const missed=[],sources=new Set(document.querySelectorAll(nav))
+  const missed=[],sources=new Set(doc.querySelectorAll(nav))
   const apps='.index_wdyy,.index_wdyy_box,[data-nyapps],#wdyy'
-  for(const item of document.querySelectorAll(apps))sources.add(item)
-  for(const title of document.querySelectorAll('h2,h3,h4,h5,.title,.panel-title,strong,b')){
+  for(const item of doc.querySelectorAll(apps))sources.add(item)
+  for(const title of doc.querySelectorAll('h2,h3,h4,h5,.title,.panel-title,strong,b')){
     if(name(title)!=='我的应用')continue
-    for(let p=title.parentElement;p&&p!==document.body;p=p.parentElement){
+    for(let p=title.parentElement;p&&p!==doc.body;p=p.parentElement){
       if(p.querySelector('nav,.navbar,form'))break
       if(p.querySelectorAll(controls).length>=3){sources.add(p);break}
     }

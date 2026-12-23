@@ -1,11 +1,10 @@
 import {createApp,h,ref,shallowRef,computed,onBeforeUnmount,watch} from 'vue'
-import {MiuixButton as Button} from 'miuix-vue'
+import {MiuixButton as Button,MiuixIconButton,IconArrowRight} from 'miuix-vue'
 import theme from 'miuix-vue/style.css'
 import businessCSS from './business.css'
 import panelCSS from './panel.css'
 import studyCSS from './study-view.css'
-import {icon} from './panel.js'
-import {homepage} from './site.js'
+import {specialHeading} from './special-heading.js'
 
 const clean=value=>String(value==null?'':value).replace(/<br\s*\/?>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/gi,' ').replace(/\s+/g,' ').trim()
 const num=value=>{const m=String(value??'').match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):0}
@@ -99,6 +98,22 @@ function readKvRows(moreCon){
   return rows
 }
 
+function relationLabel(value){
+  if(value==='并且')return '子模块均须达标'
+  const match=value.match(/^或者(\d*)$/)
+  if(match)return `至少 ${match[1]||1} 个子模块达标`
+  return value
+}
+
+function courseProgress(link,courses){
+  // Use the school's counts even when only some course rows have loaded.
+  const text=clean(link?.textContent)
+  const total=clean(link?.querySelector('[name=zms]')?.textContent)||text.match(/共\s*[（(]?\s*(\d+)/)?.[1]
+  const passed=clean(link?.querySelector('[name=yxmc],[name=tgms]')?.textContent)||text.match(/通过\s*[（(]?\s*(\d+)/)?.[1]
+  const done=courses.filter(c=>c.status.tone==='done').length
+  return `已修 ${/^\d+$/.test(passed)?passed:done}/${/^\d+$/.test(total)?total:courses.length}`
+}
+
 function readLi(li){
   const titleDiv=directChildren(li).find(c=>c.classList?.contains('title'))||li.querySelector(':scope > .title')||li
   const p=directChildren(titleDiv).find(c=>c.tagName==='P')||titleDiv.querySelector('p.title1')||titleDiv
@@ -113,13 +128,11 @@ function readLi(li){
   const [heading,...requirements]=clean(pClone.textContent).split(/(?=要求门次|要求学时|最低门数)/)
   let label=heading.split(/要求学分/)[0].trim()
   if(!label)label=clean(titleDiv.getAttribute('data-content'))||clean(p.textContent).split(/要求学分/)[0].trim()||'培养节点'
-  const attrRel=clean(li.getAttribute('xfyqzjdgx')||li.getAttribute('并且')||'')
-  const relText=[...p.querySelectorAll('span.zt1,span')].map(s=>clean(s.textContent)).find(t=>/^并且$|或者/.test(t))||''
-  const relMap={'0':'或者','1':'并且','2':'或者2','3':'或者3','4':'或者4'}
-  const rel=relText||relMap[attrRel]||''
+  const attrRel=li.getAttribute('xfyqzjdgx')
+  const relText=clean(p.querySelector('.zt1')?.textContent)
+  const rel=relText||({'0':'或者','1':'并且','2':'或者2','3':'或者3','4':'或者4'})[attrRel]||''
   const xfzt=[...titleDiv.querySelectorAll('i,span,[title]')].map(el=>clean(el.title||el.dataset.originalTitle)).find(t=>/学分|学时|节点/.test(t)&&/已满|未满|超出|未过/.test(t))||''
   const moreA=titleDiv.querySelector('a.more')||li.querySelector(':scope > div a.more')
-  const moreText=clean(moreA?.textContent||'')
   const moreCon=directChildren(li).find(c=>c.classList?.contains('more_con'))||li.querySelector(':scope > .more_con')
   const courseRows=moreCon?[...moreCon.querySelectorAll('tbody tr')].map(readCourseRow).filter(Boolean):[]
   const id=titleDiv.getAttribute('xfyqjd_id')||li.getAttribute('xfyqjd_id')||li.id.replace(/^li/,'')||label
@@ -127,10 +140,11 @@ function readLi(li){
   const extraRows=kind==='examCert'||kind==='cert'?readKvRows(moreCon):[]
   const subUl=directChildren(li).find(c=>c.tagName==='UL')
   const children=subUl?directChildren(subUl,'LI').map(readLi).filter(Boolean):[]
+  const moreLabel=extraRows.length?`${extraRows.length} 项记录`:courseProgress(moreA,courseRows)
   const isSpecial=!!kind
-  const tone=isSpecial?'plain':/未满|未过/.test(xfzt)?'warn':/超出/.test(xfzt)?'extra':/已满/.test(xfzt)||(req>0&&got>=req)?'ok':(got>0||courseRows.length)?'part':'plain'
+  const tone=isSpecial?'plain':/未满|未过/.test(xfzt)?'warn':/已满|超出/.test(xfzt)||(req>0&&got>=req)?'ok':(got>0||courseRows.length)?'part':'plain'
   return {
-    id,label,req,got,hasCredits,missing:Math.max(0,round1(req-got)),xfzt,tone,rel,moreText,
+    id,label,req,got,hasCredits,missing:Math.max(0,round1(req-got)),xfzt,tone,rel,moreLabel,
     requirements:requirements.join(' · '),replacement:titleDiv.querySelector('[onclick*="showKctdxx"]'),
     courses:courseRows,kind,extraRows,children,hasChildren:children.length>0
   }
@@ -193,8 +207,9 @@ export function mountStudyView({host}){
   const mount=document.createElement('div')
   mount.className='desktop app study-page'
   shadow.append(style,mount)
+  const heading=specialHeading(host,'score')
   const student=shallowRef(readStudentInfo()),tree=shallowRef([])
-  const tab=ref('tree'),original=ref(false),openNodes=ref(new Set()),openCourses=ref(new Set())
+  const tab=ref('tree'),openNodes=ref(new Set()),openCourses=ref(new Set())
   const statusFilter=ref('all'),typeFilter=ref('全部'),yearFilter=ref('全部'),termFilter=ref('全部'),keyword=ref('')
   const records=computed(()=>flattenTree(tree.value))
   const listCourses=computed(()=>records.value.courses)
@@ -214,18 +229,6 @@ export function mountStudyView({host}){
     timer=setTimeout(sync,80)
   })
   observer.observe(document.querySelector('#bodyContainer'),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','yxxf','yqzdxf','xdzt']})
-  function switchTab(next){
-    if(next==='tree'&&!document.querySelector('ul.treeview'))document.querySelector('#treeParticulars a')?.click()
-    original.value=false
-    delete document.documentElement.dataset.nyShowGrid
-    tab.value=next
-    sync()
-  }
-  function showOriginal(){
-    if(original.value)return switchTab('tree')
-    original.value=true
-    document.documentElement.dataset.nyShowGrid='1'
-  }
   let chart=null
   function disposeChart(){
     chartSize.disconnect()
@@ -282,25 +285,31 @@ export function mountStudyView({host}){
       const coursesOpen=openCourses.value.has(node.id)
       const pct=node.req>0?Math.min(100,Math.round(node.got/node.req*100)):0
       const canExpandCourses=node.courses.length>0||node.extraRows.length>0
-      const moreLabel=node.moreText&&/\d/.test(node.moreText)?node.moreText.replace(/\s+/g,' '):(node.extraRows.length?`${node.extraRows.length} 项记录`:`${node.courses.length} 门课程`)
+      const description=relationLabel(node.rel)
+      const ratio=`${node.got}/${node.req}`
       return h('div',{class:['study-node-box',`tone-${node.tone}`,{'is-special':!!node.kind}],key:node.id},[
         h('div',{class:'node-row'},[
-          node.hasChildren?h('button',{type:'button',class:'caret','aria-expanded':expanded,'aria-label':(expanded?'收起 ':'展开 ')+node.label,onClick:()=>toggleNode(node.id)},expanded?'▾':'▸'):h('span',{class:'leaf-dot'}),
+          node.hasChildren?h(MiuixIconButton,{
+            class:'study-toggle','aria-expanded':expanded,'aria-label':(expanded?'收起 ':'展开 ')+node.label,
+            onClick:()=>toggleNode(node.id)
+          },()=>h(IconArrowRight,{'aria-hidden':'true'})):h('span',{class:'leaf-dot'}),
           h('div',{class:'node-info'},[
             h('div',{class:'node-title'},[
               h('strong',node.label),
-              node.rel?h('span',{class:'relation'},node.rel):null,
-              node.xfzt?h('span',{class:'xf-state'},node.xfzt):null,
+              node.hasChildren&&description?h('span',{class:'relation',title:`${node.rel} · ${description}`},description):null,
+              node.xfzt&&!/^学分(已满|超出|未满)$/.test(node.xfzt)?h('span',{class:'xf-state'},node.xfzt):null,
               node.replacement?h('button',{class:'code-link',type:'button',onClick:()=>node.replacement.click()},node.replacement.title||'查看替代信息'):null
             ]),
             node.requirements?h('small',{class:'node-note'},node.requirements):null,
             node.hasCredits?h('div',{class:'node-credits'},[
-              h('span',`要求 ${node.req}`),h('b',`已获 ${node.got}`),
-              node.missing>0?h('em',`还差 ${node.missing}`):node.got>node.req?h('small',`超出 ${round1(node.got-node.req)}`):node.req>0?h('small','学分达标'):null,
-              h('div',{class:'progress-track'},h('i',{style:{width:pct+'%'}}))
+              node.missing>0?h('em',`还差 ${node.missing} 学分`):null,
+              node.req>0?h('div',{class:'progress-track',role:'progressbar','aria-label':`${node.label}学分进度`,
+                'aria-valuenow':pct,'aria-valuetext':`已获 ${node.got} 学分，要求 ${node.req} 学分`},
+                h('i',{style:{width:pct+'%'}})):null,
+              h('b',{title:'已获学分 / 要求学分'},ratio)
             ]):node.kind==='other'?h('small',{class:'node-note'},'培养方案外修读或认定的课程'):node.kind==='examCert'?h('small',{class:'node-note'},'外语、计算机等等级考试成绩'):node.kind==='cert'?h('small',{class:'node-note'},'职业资格证书获取情况'):h('small',{class:'node-note'},node.hasChildren?'包含多个培养子模块':'培养环节')
           ]),
-          canExpandCourses?h('button',{type:'button',class:'more-btn','aria-expanded':coursesOpen,onClick:()=>toggleCourses(node)},moreLabel):null
+          canExpandCourses?h('button',{type:'button',class:'more-btn','aria-expanded':coursesOpen,onClick:()=>toggleCourses(node)},node.moreLabel):null
         ]),
         coursesOpen&&canExpandCourses?h('div',{class:'node-course-panel'},node.extraRows.length?recordTable(node.extraRows):courseTable(node.courses)):null,
         expanded&&node.hasChildren?renderNodes(node.children,depth+1):null
@@ -346,23 +355,18 @@ export function mountStudyView({host}){
         const s=summary.value
         const pct=s.req?Math.min(100,Math.round(s.got/s.req*100)):0
         const infoItems=['学号','姓名','年级','学院','专业','班级'].filter(k=>student.value[k]).map(k=>[k,student.value[k]])
-        const planTitle=tree.value.find(n=>!n.kind&&n.hasChildren)?.label||''
         return h('div',{class:'study-workspace'},[
-          h('div',{class:'study-head'},[
-            h('div',{class:'study-title'},[h('h1',[icon('score',24),'学生学业情况']),
-              h('div',{class:'tab-actions'},[window===window.top?h('a',{href:homepage},'教务首页'):null,h(Button,{onClick:showOriginal},()=>original.value?'返回学业视图':'查看原页面')])]),
-            h('p',planTitle||`${student.value['专业']||''}${student.value['年级']?` · ${student.value['年级']} 级`:''}`)
-          ]),
-          original.value?null:!tree.value.length?h('p',{class:'study-empty'},document.querySelector('#isHaveJxzxjh')?.value==='false'?'暂无培养方案':'等待学校加载培养方案，可点击「查看原页面」检查加载情况。'):[
+          heading(),
+          !tree.value.length?h('p',{class:'study-empty'},document.querySelector('#isHaveJxzxjh')?.value==='false'?'暂无培养方案':'正在加载培养方案…'):[
           infoItems.length?h('div',{class:'study-info-card'},infoItems.map(([k,v])=>h('div',{class:'info-item',key:k},[h('small',k),h('b',v)]))):null,
           h('div',{class:'study-summary-grid'},[
             h('div',{class:'sum-card primary-sum'},[
               h('small',s.req?'培养方案学分进度':'培养方案获得学分'),
               h('div',{class:'sum-numbers'},[h('b',String(s.got)),h('span',s.req?`/ ${s.req} 学分`:'学分')]),
-              s.req?h('div',{class:'big-progress'},h('i',{style:{width:pct+'%'}})):null,
+              s.req?h('div',{class:['big-progress',{'tone-ok':s.got>=s.req}]},h('i',{style:{width:pct+'%'}})):null,
               h('div',{class:'sum-foot'},s.req?[
                 h('span',`总学分进度 ${pct}%`),
-                h('em',s.missing>0?`未获得 ${s.missing} 学分`:'总量已达要求')
+                s.missing>0?h('em',`还差 ${s.missing} 学分`):null
               ]:[h('span','来自培养树节点汇总')])
             ]),
             h('div',{class:'sum-card'},[h('small','已通过课程'),h('b',{class:'num-ok'},s.done+' 门'),h('span',`共 ${s.total} 门课程${s.extra?`，含 ${s.extra} 门替代或不审核课程`:''}`)]),
@@ -371,8 +375,8 @@ export function mountStudyView({host}){
           ]),
           h('div',{class:'study-tabs-row'},[
             h('div',{class:'seg'},[
-              h('button',{type:'button','aria-pressed':tab.value==='tree',onClick:()=>switchTab('tree')},'培养方案树'),
-              h('button',{type:'button','aria-pressed':tab.value==='table',onClick:()=>switchTab('table')},`课程明细${listCourses.value.length?` (${listCourses.value.length})`:''}`)
+              h('button',{type:'button','aria-pressed':tab.value==='tree',onClick:()=>tab.value='tree'},'培养方案树'),
+              h('button',{type:'button','aria-pressed':tab.value==='table',onClick:()=>tab.value='table'},`课程明细${listCourses.value.length?` (${listCourses.value.length})`:''}`)
             ]),
             tab.value==='tree'?h('div',{class:'tab-actions'},[
               h(Button,{onClick:()=>setAll(true)},()=>'全部展开'),
@@ -381,10 +385,11 @@ export function mountStudyView({host}){
           ]),
           tab.value==='tree'?h('div',{class:'study-panel'},[
             h('div',{class:'study-legend'},[
-              h('span',[h('i',{class:'dot ok'}),'学分已满 / 已修']),h('span',[h('i',{class:'dot part'}),'部分完成 / 在修']),
-              h('span',[h('i',{class:'dot warn'}),'学分未满 / 未过']),h('span',{class:'hint'},'点击课程号查看课程详情，点击状态查看修读记录')
+              ...['学分已满 / 已修','部分完成 / 在修','学分未满 / 未过'].map((label,index)=>
+                h('span',{key:label},[h('i',{class:'legend-dot','aria-hidden':'true',style:{background:['var(--ny-success)','var(--ny-blue)','var(--ny-warning)'][index]}}),label])),
+              h('span',{class:'hint'},'点击课程号查看课程详情，点击状态查看修读记录')
             ]),
-            tree.value.length?h('div',{class:'study-tree'},renderNodes(tree.value)):h('p',{class:'study-empty'},'正在加载培养方案树…')
+            h('div',{class:'study-tree'},renderNodes(tree.value))
           ]):h('div',{class:'study-list-view'},[
             win().echarts?.init&&modules.value.length?h('div',{class:'study-chart-card'},[h('h3','各培养模块学分对比'),h('div',{class:'study-chart',style:{height:Math.max(240,modules.value.length*56+56)+'px'},onVnodeMounted:renderChart,onVnodeBeforeUnmount:disposeChart})]):null,
             h('div',{class:'study-panel'},[

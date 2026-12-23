@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         南邮教务 · Miuix
 // @namespace    local.njupt.miuix
-// @version      7.15.0
+// @version      7.15.1
 // @description  整页教务工作台、课程周历与日程、图表与成绩、考试、选课、申请、信息维护和评价。
 // @license      MIT
 // @homepageURL  https://github.com/WiIIiamWei/njupt-jwglxt-enhanced
@@ -107,10 +107,161 @@
     }
   });
 
+  // src/menu.js
+  function name(el) {
+    if (!el) return "";
+    const direct = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("");
+    const raw = el.querySelector(sections) ? direct : el.textContent;
+    return compact(raw) || compact(el.getAttribute("aria-label") || el.title || el.querySelector("img")?.alt);
+  }
+  function findGroups(doc2) {
+    const groups = /* @__PURE__ */ new Map();
+    function add(group, box) {
+      group = compact(group).replace(/[▾▼⌄]$/, "").trim();
+      if (!box || !group || group.length > 42 || /退出|个人中心|注销|账号|账户|用户设置|切换角色/.test(group)) return;
+      if (!groups.has(box)) groups.set(box, group);
+    }
+    __name(add, "add");
+    for (const box of doc2.querySelectorAll(".dropdown-menu," + bars.split(",").map((s) => s + " li > :is(" + sections + ")").join(","))) {
+      if (box.parentElement.closest(".dropdown-menu,[role=menu],.navbar-right,.user-info,.user-menu,.navbar-user,.profile,.account")) continue;
+      const owner = box.parentElement;
+      const toggle = owner.querySelector(":scope > .dropdown-toggle,:scope > a,:scope > button,:scope > span") || box.previousElementSibling;
+      if (!toggle || box.contains(toggle) || !owner.closest(bars) && !toggle.matches(".dropdown-toggle,[aria-controls]")) continue;
+      if ([...groups.keys()].some((p2) => p2.contains(box))) continue;
+      add(name(toggle), box);
+    }
+    for (const toggle of doc2.querySelectorAll("a,button,dt,span,[aria-controls],.dropdown-toggle")) {
+      const title = name(toggle).replace(/\s/g, "");
+      if (!title || !toggle.matches("[aria-controls],.dropdown-toggle,[aria-haspopup=true]") && !toggle.closest(bars)) continue;
+      let holder = toggle;
+      let box = doc2.getElementById(toggle.getAttribute("aria-controls") || "");
+      for (let i = 0; !box && holder && i < 3; i++, holder = holder.parentElement) {
+        const next = holder.nextElementSibling;
+        if (next && (next.matches(sections) || next.matches("div,dd") && next.querySelector(triggers) && !next.querySelector(".dropdown-toggle"))) box = next;
+        if (holder.matches("li,.dropdown")) break;
+      }
+      if (box && ![...groups.keys()].some((b) => box.contains(b) || b.contains(box))) add(title, box);
+    }
+    return groups;
+  }
+  function scan(doc2 = document) {
+    const groups = findGroups(doc2), items = [], counts = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Set();
+    for (const [box, group] of groups) {
+      const rows = [];
+      for (const node of box.querySelectorAll(triggers)) {
+        if (blocked(node, box) || node.matches(".dropdown-toggle,[aria-haspopup=true]")) continue;
+        if (node.matches("li,dd") && node.querySelector(triggers + ",[data-route],[data-path],[data-action],[role=link]")) continue;
+        if (node.matches("li,dd") && node.style.display === "none") continue;
+        if (node.closest("li[hidden],li.disabled") || node.closest("li")?.style.display === "none") continue;
+        if (node.querySelector(sections) || node.nextElementSibling?.matches(sections)) continue;
+        if (node.matches("[onclick],[data-url],[data-href],[data-gnmkdm],[data-mkid]") && !node.matches("a,button") && node.querySelector("a,button")) continue;
+        if (node.parentElement.closest("a,button,[role=menuitem]:not(li)") && box.contains(node.parentElement.closest("a,button,[role=menuitem]:not(li)"))) continue;
+        const title = name(node);
+        if (!title || /^(退出|安全退出|注销|切换角色|修改密码|返回首页|退出登录)$/.test(title)) continue;
+        if (rows.some((r) => node.contains(r.node) || r.node.contains(node))) continue;
+        let trail = [];
+        for (let p2 = node.parentElement; p2 && p2 !== box; p2 = p2.parentElement) {
+          if (p2.matches(sections) && p2.previousElementSibling) trail.unshift(name(p2.previousElementSibling));
+        }
+        const path = [group, ...trail.filter(Boolean)].join(" / ");
+        const id2 = JSON.stringify([path, title]);
+        const i = rows.filter((r) => r.id === id2).length;
+        rows.push({ title, node, group, path, id: id2, key: id2 + "#" + i });
+      }
+      const signature = JSON.stringify([group, rows.map((r) => [r.key, r.node.getAttribute("href"), r.node.getAttribute("data-url"), r.node.getAttribute("data-gnmkdm"), r.node.getAttribute("onclick")])]);
+      for (const row of rows) seen.add(row.node);
+      if (!counts.has(signature)) {
+        counts.set(signature, rows.length);
+        items.push(...rows);
+      }
+    }
+    const nav = menuRoots;
+    const controls3 = "a,button,[role=menuitem],[data-url],[data-href],[data-gnmkdm],[data-mkid],[onclick]";
+    const missed = [], sources = new Set(doc2.querySelectorAll(nav));
+    const apps = ".index_wdyy,.index_wdyy_box,[data-nyapps],#wdyy";
+    for (const item of doc2.querySelectorAll(apps)) sources.add(item);
+    for (const title of doc2.querySelectorAll("h2,h3,h4,h5,.title,.panel-title,strong,b")) {
+      if (name(title) !== "我的应用") continue;
+      for (let p2 = title.parentElement; p2 && p2 !== doc2.body; p2 = p2.parentElement) {
+        if (p2.querySelector("nav,.navbar,form")) break;
+        if (p2.querySelectorAll(controls3).length >= 3) {
+          sources.add(p2);
+          break;
+        }
+      }
+    }
+    for (const source of sources) {
+      const personal = !source.matches(nav);
+      for (const node of source.querySelectorAll(controls3)) {
+        if (seen.has(node) || node.closest(".navbar-right,.user-menu,.account,.profile,.navbar-user,.user-info") || node.querySelector(controls3) || !source.contains(node)) continue;
+        const box = node.parentElement?.closest(sections);
+        if (blocked(node, box) || node.querySelector(sections) || node.nextElementSibling?.matches(sections) || node.matches("[aria-haspopup=true],.dropdown-toggle,[data-toggle=dropdown]")) continue;
+        const title = name(node);
+        if (!title || title.length > 95 || /^(首页|注销|登出|切换角色|退出.*|安全退出|个人中心|修改密码|帮助|返回首页|设置|更多|语言切换|English|中文)$/.test(title)) continue;
+        if (items.some((r) => r.node.contains(node) || node.contains(r.node))) continue;
+        if (personal && items.some((r) => r.title === title)) continue;
+        let chain = [];
+        for (let p2 = node.parentElement; p2 && p2 !== source; p2 = p2.parentElement) {
+          if (p2.matches(sections)) {
+            const t = name(p2.previousElementSibling);
+            if (t && t !== title && t.length < 36) chain.unshift(t);
+          }
+        }
+        const group = personal ? "我的应用" : chain[0] || "其他功能";
+        const path = chain.length ? chain.join(" / ") : group;
+        const id2 = JSON.stringify([path, title]);
+        const key4 = id2 + "#" + items.filter((r) => r.id === id2).length;
+        items.push({ title, node, group, path, id: id2, key: key4 });
+        seen.add(node);
+      }
+    }
+    const candidates = /* @__PURE__ */ new Set();
+    for (const root of [...sources, ...groups.keys()]) {
+      for (const el of root.querySelectorAll("a,button,[role=menuitem],[role=link],[tabindex],[onclick],[data-url],[data-href],[data-route],[data-path],[data-action],[data-gnmkdm],[data-menu-id],li,dd")) {
+        if (el.closest(".navbar-right,.account,.profile,.user-info,.user-menu,.navbar-user,.navbar-brand,.dropdown-header,.divider,.navbar-toggle,.caret,.brand,template,[inert]")) continue;
+        if (blocked(el, el.parentElement?.closest(sections)) || el.matches("[disabled],.disabled,[aria-disabled=true]")) continue;
+        if (el.matches(".dropdown-toggle,[aria-haspopup=true],[data-toggle=dropdown]") || el.querySelector(sections) || el.nextElementSibling?.matches(sections)) continue;
+        if (el.matches("li,dd") && el.querySelector("a,button,[role=menuitem],[role=link],[data-action],[data-route],[data-path]")) continue;
+        if (el.matches("li,dd") && !el.closest(".dropdown-menu,[role=menu]") && !el.matches("[onclick],[data-url]")) continue;
+        if (el.matches('[tabindex="-1"]') && !el.matches("a,button,[role=menuitem],[role=link],[onclick]")) continue;
+        if (seen.has(el) || [...seen].some((n) => n.contains(el) || el.contains(n))) continue;
+        const t = name(el);
+        if (/^(首页|主页|设置|帮助|更多|切换角色|退出.*|注销|安全退出|个人中心|修改密码|返回首页|语言切换|English|中文)$/.test(t)) continue;
+        if (t && items.some((r) => r.title === t) && !el.closest(".dropdown-menu")) continue;
+        if (!t && !el.matches("a[href],button,[role=menuitem],[data-url]")) continue;
+        candidates.add(t || "未命名菜单项");
+      }
+    }
+    missed.push(...candidates);
+    return { items, missed: [...new Set(missed)], boxes: [...groups.keys()], groups: [...new Set(items.map((x) => x.group))] };
+  }
+  function blocked(n, box) {
+    if (n.closest(".navbar-brand,.navbar-toggle,#wdyy_szbtn")) return true;
+    if (n.closest("template,[inert],.disabled,[disabled],[aria-disabled=true],.divider,.dropdown-header")) return true;
+    for (let p2 = n; p2 && p2 !== box; p2 = p2.parentElement) {
+      if (p2.matches("[hidden],.hide,.hidden") || p2.style.display === "none") return true;
+    }
+    return false;
+  }
+  var menuRoots, triggers, sections, bars, compact;
+  var init_menu = __esm({
+    "src/menu.js"() {
+      menuRoots = "nav,.navbar-nav,.navbar-collapse,#cdNav,#ul_cd,.nav-list,.nav_ul,.nav,.navbar,.menu-list,.top-menu,#menu,.menu,.mainnav,.main-nav,[role=menubar],[role=navigation],header [role=menu]";
+      triggers = "a,button,[role=menuitem],[onclick],[data-url],[data-href],[data-gnmkdm],[data-mkid],li,dd";
+      sections = ".dropdown-menu,[role=menu],.sub-menu,.submenu,.subnav,.nav-sub,.nav-child,.nav-second-level,.nav-menu,ul,ol,dl";
+      bars = menuRoots;
+      compact = /* @__PURE__ */ __name((s) => (s || "").replace(/\s+/g, " ").trim(), "compact");
+      __name(name, "name");
+      __name(findGroups, "findGroups");
+      __name(scan, "scan");
+      __name(blocked, "blocked");
+    }
+  });
+
   // src/special-page.css
   var require_special_page = __commonJS({
     "src/special-page.css"(exports, module) {
-      module.exports = 'html[data-ny-exam-page="on"],html[data-ny-study-page="on"]{color-scheme:light}\n@media screen and (prefers-color-scheme: dark){\n  html[data-ny-exam-page="on"],html[data-ny-study-page="on"]{color-scheme:dark}\n}\n\nhtml[data-ny-exam-page="on"] body,html[data-ny-study-page="on"] body{\n  background:var(--ny-bg)!important;color:var(--ny-text)!important;margin:0!important;min-width:0!important;\n  font:14px/1.55 MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif!important;padding:0!important;\n}\nhtml[data-ny-exam-page="on"] :is(.navbar,#navbar_container,.navbar-fixed-top,.navbar-inverse,#mobile-div),\nhtml[data-ny-study-page="on"] :is(.navbar,#navbar_container,.navbar-fixed-top,.navbar-inverse,#mobile-div),html[data-ny-exam-page="on"] body > header,html[data-ny-study-page="on"] body > header{display:none!important}\n\n/* Keep the native controls in their original form and the jqGrid loader in the viewport. */\nhtml[data-ny-study-page=on]:not([data-ny-show-grid="1"]) #bodyContainer,\nhtml[data-ny-study-page=on]:not([data-ny-show-grid="1"]) body > #gbox_tabGridChart,\nhtml[data-ny-exam-page=on]:not([data-ny-show-grid="1"]) #innerContainer > .sl_add_btn,\nhtml[data-ny-exam-page=on]:not([data-ny-show-grid="1"]) #gbox_tabGrid > :not(.loading),\nhtml[data-ny-exam-page=on]:not([data-ny-show-grid="1"]) #innerContainer > :is(#tabGrid,#pager){display:none!important}\nhtml[data-ny-exam-page=on] #bodyContainer{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}\nhtml[data-ny-exam-page=on] #yhgnPage{max-width:100%!important;width:100%!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important}\nhtml[data-ny-exam-page=on] #innerContainer{min-width:0!important;padding:0!important}\nhtml[data-ny-exam-page=on] #gbox_tabGrid,html[data-ny-exam-page=on] #gbox_tabGrid :is(.ui-jqgrid-view,.ui-jqgrid-hdiv,.ui-jqgrid-bdiv,.ui-jqgrid-pager){width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}\nhtml[data-ny-exam-page=on]:not([data-ny-show-grid="1"]) #gbox_tabGrid{border:0!important;height:0!important;min-height:0!important;overflow:visible!important}\nhtml[data-ny-exam-page=on][data-ny-show-grid="1"] #gbox_tabGrid{overflow-x:auto!important;margin-top:12px}\nhtml[data-ny-exam-page=on] #gbox_tabGrid :is(.ui-jqgrid-bdiv,.ui-jqgrid-pager){overflow-x:auto!important}\nhtml[data-ny-exam-page=on] #innerContainer > .sl_add_btn{margin:0!important}\nhtml[data-ny-exam-page=on] #innerContainer :is(.form-control,select){box-sizing:border-box;max-width:100%}\nhtml[data-ny-study-page=on][data-ny-show-grid="1"] #bodyContainer{max-width:100%!important;overflow-x:auto}\n\nhtml[data-ny-exam-page=on] #yhgnPage #innerContainer{\n  box-sizing:border-box;max-width:1224px!important;width:calc(100% - 48px)!important;margin:16px auto 22px!important;padding:18px 22px!important;\n  background:var(--ny-surface)!important;border-radius:22px;border:0!important;color:var(--ny-text);\n  box-shadow:0 3px 16px #1b376006;position:relative;\n}\nhtml[data-ny-exam-page="on"] > body > #ny-exam-view-host,\nhtml[data-ny-study-page="on"] > body > #ny-study-view-host{display:block!important;position:relative;z-index:2}\n\nhtml[data-ny-exam-page="on"] #innerContainer form,\nhtml[data-ny-exam-page="on"] #innerContainer .form-group,\nhtml[data-ny-exam-page="on"] #innerContainer .row{background:transparent!important;border:0!important;margin-left:0!important;margin-right:0!important;box-shadow:none!important}\nhtml[data-ny-exam-page="on"] #innerContainer .form-group{margin-bottom:12px!important}\nhtml[data-ny-exam-page="on"] #innerContainer label,html[data-ny-exam-page="on"] #innerContainer .control-label{\n  color:var(--ny-sub)!important;font-weight:500!important;padding-top:9px;text-shadow:none!important;\n}\nhtml[data-ny-exam-page="on"] #innerContainer label span{color:var(--ny-danger)!important}\nhtml[data-ny-exam-page="on"] #innerContainer .sl_aff_btn{padding-top:4px!important;text-align:right}\nhtml[data-ny-exam-page="on"] #innerContainer .help-block,html[data-ny-exam-page="on"] #innerContainer .wrapError label{color:var(--ny-danger)!important}\n\nhtml[data-ny-exam-page="on"] #innerContainer :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea,.chosen-container-single .chosen-single,.chosen-container-multi .chosen-choices){\n  background:var(--ny-control)!important;background-image:none!important;color:var(--ny-text)!important;border:1px solid transparent!important;border-radius:11px!important;\n  box-shadow:none!important;min-height:38px;font-size:14px!important;max-width:100%!important;\n}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-container{width:100%!important;max-width:100%!important;position:relative!important}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-single{\n  position:relative!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 12px!important;height:38px!important;line-height:36px!important;text-decoration:none!important;\n}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-single span{flex:1;min-width:0;color:var(--ny-text)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-single div,\nhtml[data-ny-exam-page="on"] #innerContainer .drop-icon{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;position:static!important}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-single div b,\nhtml[data-ny-exam-page="on"] #innerContainer .drop-icon b{\n  display:block!important;width:7px!important;height:7px!important;border:solid var(--ny-sub)!important;border-width:0 1.8px 1.8px 0!important;transform:rotate(45deg) translate(-2px,-2px)!important;background:none!important;margin:0!important;\n}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-drop{\n  background:var(--ny-surface)!important;border:1px solid var(--ny-line)!important;color:var(--ny-text)!important;box-shadow:0 12px 34px #0003!important;border-radius:12px!important;width:100%!important;\n}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-search input{background:var(--ny-control)!important;color:var(--ny-text)!important}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-results li{color:var(--ny-text)!important;background:transparent!important}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-results li.highlighted{background:var(--ny-tint)!important;color:var(--ny-blue)!important}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-choices li.search-choice{background:var(--ny-tint)!important;color:var(--ny-text)!important;border-color:var(--ny-line)!important}\nhtml[data-ny-exam-page="on"] #innerContainer button.btn,html[data-ny-exam-page="on"] #innerContainer input.btn{\n  border-radius:11px!important;border:0!important;box-shadow:none!important;padding:9px 18px!important;font-weight:550!important;cursor:pointer;text-shadow:none!important;\n}\nhtml[data-ny-exam-page="on"] #innerContainer #search_go,html[data-ny-exam-page="on"] #innerContainer .btn-primary{background:var(--ny-primary)!important;color:#fff!important}\nhtml[data-ny-exam-page="on"] #innerContainer .btn-default{background:var(--ny-control)!important;color:var(--ny-blue)!important}\n\nhtml[data-ny-exam-page="on"] .footer,html[data-ny-study-page="on"] .footer{\n  margin:8px 0 0!important;padding:12px 16px 22px!important;text-align:center;background:transparent!important;color:var(--ny-sub)!important;border:0!important;\n}\nhtml[data-ny-exam-page="on"] .footer p,html[data-ny-study-page="on"] .footer p{color:var(--ny-sub)!important}\n\n/* Alert and modal overlays belong on top of our fixed panels. */\nhtml[data-ny-exam-page="on"] #alertmod_tabGrid,html[data-ny-study-page="on"] #alertmod_tabGrid{z-index:2100!important}\nhtml[data-ny-exam-page="on"] .ui-jqgrid .loading,html[data-ny-exam-page="on"] .loading[id^="load_"]{z-index:1600}\n\nhtml[data-ny-exam-page="on"] body :is(.modal,.bootbox,.bootstrap-dialog,.ui-dialog,.layui-layer):is(.in,.show),html[data-ny-exam-page="on"] body :is(.modal,.bootbox,.bootstrap-dialog,.ui-dialog,.layui-layer)[style*="display: block"],\nhtml[data-ny-study-page="on"] body :is(.modal,.bootbox,.bootstrap-dialog,.ui-dialog,.layui-layer):is(.in,.show),html[data-ny-study-page="on"] body :is(.modal,.bootbox,.bootstrap-dialog,.ui-dialog,.layui-layer)[style*="display: block"]{\n  z-index:1060;\n}\nhtml[data-ny-exam-page="on"] body .modal-content,html[data-ny-study-page="on"] body .modal-content,\nhtml[data-ny-exam-page="on"] body .bootbox .modal-content,html[data-ny-study-page="on"] body .bootbox .modal-content,\nhtml[data-ny-exam-page="on"] body .bootstrap-dialog .modal-content,html[data-ny-study-page="on"] body .bootstrap-dialog .modal-content{\n  background:var(--ny-surface)!important;color:var(--ny-text)!important;border-color:var(--ny-line)!important;border-radius:20px!important;box-shadow:0 20px 60px #0005!important;\n}\nhtml[data-ny-exam-page="on"] body .modal-header,html[data-ny-study-page="on"] body .modal-header,\nhtml[data-ny-exam-page="on"] body .bootbox .modal-header,html[data-ny-study-page="on"] body .bootbox .modal-header{\n  background:var(--ny-surface)!important;color:var(--ny-text)!important;border-color:var(--ny-line)!important;border-radius:20px 20px 0 0!important;\n}\nhtml[data-ny-exam-page="on"] body :is(.modal-title,.bootstrap-dialog-title),html[data-ny-study-page="on"] body :is(.modal-title,.bootstrap-dialog-title){color:var(--ny-text)!important}\nhtml[data-ny-exam-page="on"] body :is(.modal-body,.modal-footer,.bootbox-body),html[data-ny-study-page="on"] body :is(.modal-body,.modal-footer,.bootbox-body){\n  background:transparent!important;color:var(--ny-body)!important;\n}\nhtml[data-ny-exam-page="on"] body .modal-content :is(table,th,td),html[data-ny-study-page="on"] body .modal-content :is(table,th,td){\n  color:var(--ny-text)!important;border-color:var(--ny-line)!important;background-color:transparent;\n}\nhtml[data-ny-exam-page="on"] body .modal-content th,html[data-ny-study-page="on"] body .modal-content th{background:var(--ny-header)!important;color:var(--ny-body)!important}\nhtml[data-ny-exam-page="on"] body .modal-content label,html[data-ny-study-page="on"] body .modal-content label{color:var(--ny-body)!important}\nhtml[data-ny-exam-page="on"] body .modal-content :is(.form-control,.chosen-single,.chosen-choices),html[data-ny-study-page="on"] body .modal-content :is(.form-control,.chosen-single,.chosen-choices){\n  background:var(--ny-control)!important;color:var(--ny-text)!important;border-color:var(--ny-line)!important;box-shadow:none!important;\n}\nhtml[data-ny-exam-page="on"] body .modal-content .ui-jqgrid-bdiv,html[data-ny-study-page="on"] body .modal-content .ui-jqgrid-bdiv{overflow-x:auto!important;max-width:100%!important}\nhtml[data-ny-exam-page="on"] body .popover,html[data-ny-study-page="on"] body .popover{\n  background:var(--ny-surface)!important;color:var(--ny-text)!important;border-color:var(--ny-line)!important;\n}\nhtml[data-ny-exam-page="on"] body .popover-content,html[data-ny-study-page="on"] body .popover-content{color:var(--ny-text)!important}\nhtml[data-ny-exam-page="on"] body .ui-jqdialog,html[data-ny-study-page="on"] body .ui-jqdialog{\n  background:var(--ny-surface)!important;color:var(--ny-text)!important;border-color:var(--ny-line)!important;\n}\nhtml[data-ny-exam-page="on"] body #alertmod_tabGrid .ui-jqdialog-content,html[data-ny-study-page="on"] body #alertmod_tabGrid .ui-jqdialog-content,\nhtml[data-ny-exam-page="on"] body #alertmod_tabGrid .ui-jqalerttext,html[data-ny-study-page="on"] body #alertmod_tabGrid .ui-jqalerttext{color:var(--ny-text)!important}\n\n@media(max-width:720px){\n  html[data-ny-exam-page=on] #yhgnPage #innerContainer{width:calc(100% - 24px)!important;padding:14px 12px!important}\n  html[data-ny-exam-page="on"] #innerContainer :is(.col-md-3,.col-sm-4){width:100%;max-width:100%;padding:0!important}\n  html[data-ny-exam-page="on"] #innerContainer :is(label,.control-label,.col-sm-8){width:100%;padding-left:0;padding-right:0;text-align:left;float:none}\n}\n';
+      module.exports = 'html[data-ny-exam-page="on"],html[data-ny-study-page="on"]{color-scheme:light}\n@media screen and (prefers-color-scheme: dark){\n  html[data-ny-exam-page="on"],html[data-ny-study-page="on"]{color-scheme:dark}\n}\n\nhtml[data-ny-exam-page="on"] body,html[data-ny-study-page="on"] body{\n  background:var(--ny-bg)!important;color:var(--ny-text)!important;margin:0!important;min-width:0!important;\n  font:14px/1.55 MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif!important;padding:0!important;\n}\nhtml[data-ny-exam-page="on"] :is(.navbar,#navbar_container,.navbar-fixed-top,.navbar-inverse,#mobile-div),\nhtml[data-ny-study-page="on"] :is(.navbar,#navbar_container,.navbar-fixed-top,.navbar-inverse,#mobile-div),html[data-ny-exam-page="on"] body > header,html[data-ny-study-page="on"] body > header{display:none!important}\n\n/* Keep the native controls in their original form and the jqGrid loader in the viewport. */\nhtml[data-ny-study-page=on] #bodyContainer,\nhtml[data-ny-study-page=on] body > #gbox_tabGridChart,\nhtml[data-ny-exam-page=on]:not([data-ny-show-grid="1"]) #innerContainer > .sl_add_btn,\nhtml[data-ny-exam-page=on]:not([data-ny-show-grid="1"]) #gbox_tabGrid > :not(.loading),\nhtml[data-ny-exam-page=on]:not([data-ny-show-grid="1"]) #innerContainer > :is(#tabGrid,#pager){display:none!important}\nhtml[data-ny-exam-page=on] #bodyContainer{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}\nhtml[data-ny-exam-page=on] #yhgnPage{max-width:100%!important;width:100%!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important}\nhtml[data-ny-exam-page=on] #innerContainer{min-width:0!important;padding:0!important}\nhtml[data-ny-exam-page=on] #gbox_tabGrid,html[data-ny-exam-page=on] #gbox_tabGrid :is(.ui-jqgrid-view,.ui-jqgrid-hdiv,.ui-jqgrid-bdiv,.ui-jqgrid-pager){width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}\nhtml[data-ny-exam-page=on]:not([data-ny-show-grid="1"]) #gbox_tabGrid{border:0!important;height:0!important;min-height:0!important;overflow:visible!important}\nhtml[data-ny-exam-page=on][data-ny-show-grid="1"] #gbox_tabGrid{overflow-x:auto!important;margin-top:12px}\nhtml[data-ny-exam-page=on] #gbox_tabGrid :is(.ui-jqgrid-bdiv,.ui-jqgrid-pager){overflow-x:auto!important}\nhtml[data-ny-exam-page=on] #innerContainer > .sl_add_btn{margin:0!important}\nhtml[data-ny-exam-page=on] #innerContainer :is(.form-control,select){box-sizing:border-box;max-width:100%}\n\nhtml[data-ny-exam-page=on] #yhgnPage #innerContainer{\n  box-sizing:border-box;max-width:1224px!important;width:calc(100% - 48px)!important;margin:16px auto 22px!important;padding:18px 22px!important;\n  background:var(--ny-surface)!important;border-radius:22px;border:0!important;color:var(--ny-text);\n  box-shadow:0 3px 16px #1b376006;position:relative;\n}\nhtml[data-ny-exam-page="on"] > body > #ny-exam-view-host,\nhtml[data-ny-study-page="on"] > body > #ny-study-view-host{display:block!important;position:relative;z-index:2}\n\nhtml[data-ny-exam-page="on"] #innerContainer form,\nhtml[data-ny-exam-page="on"] #innerContainer .form-group,\nhtml[data-ny-exam-page="on"] #innerContainer .row{background:transparent!important;border:0!important;margin-left:0!important;margin-right:0!important;box-shadow:none!important}\nhtml[data-ny-exam-page="on"] #innerContainer .form-group{margin-bottom:12px!important}\nhtml[data-ny-exam-page="on"] #innerContainer label,html[data-ny-exam-page="on"] #innerContainer .control-label{\n  color:var(--ny-sub)!important;font-weight:500!important;padding-top:9px;text-shadow:none!important;\n}\nhtml[data-ny-exam-page="on"] #innerContainer label span{color:var(--ny-danger)!important}\nhtml[data-ny-exam-page="on"] #innerContainer .sl_aff_btn{padding-top:4px!important;text-align:right}\nhtml[data-ny-exam-page="on"] #innerContainer .help-block,html[data-ny-exam-page="on"] #innerContainer .wrapError label{color:var(--ny-danger)!important}\n\nhtml[data-ny-exam-page="on"] #innerContainer :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea,.chosen-container-single .chosen-single,.chosen-container-multi .chosen-choices){\n  background:var(--ny-control)!important;background-image:none!important;color:var(--ny-text)!important;border:1px solid transparent!important;border-radius:11px!important;\n  box-shadow:none!important;min-height:38px;font-size:14px!important;max-width:100%!important;\n}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-container{width:100%!important;max-width:100%!important;position:relative!important}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-single{\n  position:relative!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 12px!important;height:38px!important;line-height:36px!important;text-decoration:none!important;\n}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-single span{flex:1;min-width:0;color:var(--ny-text)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-single div,\nhtml[data-ny-exam-page="on"] #innerContainer .drop-icon{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;position:static!important}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-single div b,\nhtml[data-ny-exam-page="on"] #innerContainer .drop-icon b{\n  display:block!important;width:7px!important;height:7px!important;border:solid var(--ny-sub)!important;border-width:0 1.8px 1.8px 0!important;transform:rotate(45deg) translate(-2px,-2px)!important;background:none!important;margin:0!important;\n}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-drop{\n  background:var(--ny-surface)!important;border:1px solid var(--ny-line)!important;color:var(--ny-text)!important;box-shadow:0 12px 34px #0003!important;border-radius:12px!important;width:100%!important;\n}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-search input{background:var(--ny-control)!important;color:var(--ny-text)!important}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-results li{color:var(--ny-text)!important;background:transparent!important}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-results li.highlighted{background:var(--ny-tint)!important;color:var(--ny-blue)!important}\nhtml[data-ny-exam-page="on"] #innerContainer .chosen-choices li.search-choice{background:var(--ny-tint)!important;color:var(--ny-text)!important;border-color:var(--ny-line)!important}\nhtml[data-ny-exam-page="on"] #innerContainer button.btn,html[data-ny-exam-page="on"] #innerContainer input.btn{\n  border-radius:11px!important;border:0!important;box-shadow:none!important;padding:9px 18px!important;font-weight:550!important;cursor:pointer;text-shadow:none!important;\n}\nhtml[data-ny-exam-page="on"] #innerContainer #search_go,html[data-ny-exam-page="on"] #innerContainer .btn-primary{background:var(--ny-primary)!important;color:#fff!important}\nhtml[data-ny-exam-page="on"] #innerContainer .btn-default{background:var(--ny-control)!important;color:var(--ny-blue)!important}\n\nhtml[data-ny-exam-page="on"] .footer,html[data-ny-study-page="on"] .footer{\n  margin:8px 0 0!important;padding:12px 16px 22px!important;text-align:center;background:transparent!important;color:var(--ny-sub)!important;border:0!important;\n}\nhtml[data-ny-exam-page="on"] .footer p,html[data-ny-study-page="on"] .footer p{color:var(--ny-sub)!important}\n\n/* Alert and modal overlays belong on top of our fixed panels. */\nhtml[data-ny-exam-page="on"] #alertmod_tabGrid,html[data-ny-study-page="on"] #alertmod_tabGrid{z-index:2100!important}\nhtml[data-ny-exam-page="on"] .ui-jqgrid .loading,html[data-ny-exam-page="on"] .loading[id^="load_"]{z-index:1600}\n\nhtml[data-ny-exam-page="on"] body :is(.modal,.bootbox,.bootstrap-dialog,.ui-dialog,.layui-layer):is(.in,.show),html[data-ny-exam-page="on"] body :is(.modal,.bootbox,.bootstrap-dialog,.ui-dialog,.layui-layer)[style*="display: block"],\nhtml[data-ny-study-page="on"] body :is(.modal,.bootbox,.bootstrap-dialog,.ui-dialog,.layui-layer):is(.in,.show),html[data-ny-study-page="on"] body :is(.modal,.bootbox,.bootstrap-dialog,.ui-dialog,.layui-layer)[style*="display: block"]{\n  z-index:1060;\n}\nhtml[data-ny-exam-page="on"] body .modal-content,html[data-ny-study-page="on"] body .modal-content,\nhtml[data-ny-exam-page="on"] body .bootbox .modal-content,html[data-ny-study-page="on"] body .bootbox .modal-content,\nhtml[data-ny-exam-page="on"] body .bootstrap-dialog .modal-content,html[data-ny-study-page="on"] body .bootstrap-dialog .modal-content{\n  background:var(--ny-surface)!important;color:var(--ny-text)!important;border-color:var(--ny-line)!important;border-radius:20px!important;box-shadow:0 20px 60px #0005!important;\n}\nhtml[data-ny-exam-page="on"] body .modal-header,html[data-ny-study-page="on"] body .modal-header,\nhtml[data-ny-exam-page="on"] body .bootbox .modal-header,html[data-ny-study-page="on"] body .bootbox .modal-header{\n  background:var(--ny-surface)!important;color:var(--ny-text)!important;border-color:var(--ny-line)!important;border-radius:20px 20px 0 0!important;\n}\nhtml[data-ny-exam-page="on"] body :is(.modal-title,.bootstrap-dialog-title),html[data-ny-study-page="on"] body :is(.modal-title,.bootstrap-dialog-title){color:var(--ny-text)!important}\nhtml[data-ny-exam-page="on"] body :is(.modal-body,.modal-footer,.bootbox-body),html[data-ny-study-page="on"] body :is(.modal-body,.modal-footer,.bootbox-body){\n  background:transparent!important;color:var(--ny-body)!important;\n}\nhtml[data-ny-exam-page="on"] body .modal-content :is(table,th,td),html[data-ny-study-page="on"] body .modal-content :is(table,th,td){\n  color:var(--ny-text)!important;border-color:var(--ny-line)!important;background-color:transparent;\n}\nhtml[data-ny-exam-page="on"] body .modal-content th,html[data-ny-study-page="on"] body .modal-content th{background:var(--ny-header)!important;color:var(--ny-body)!important}\nhtml[data-ny-exam-page="on"] body .modal-content label,html[data-ny-study-page="on"] body .modal-content label{color:var(--ny-body)!important}\nhtml[data-ny-exam-page="on"] body .modal-content :is(.form-control,.chosen-single,.chosen-choices),html[data-ny-study-page="on"] body .modal-content :is(.form-control,.chosen-single,.chosen-choices){\n  background:var(--ny-control)!important;color:var(--ny-text)!important;border-color:var(--ny-line)!important;box-shadow:none!important;\n}\nhtml[data-ny-exam-page="on"] body .modal-content .ui-jqgrid-bdiv,html[data-ny-study-page="on"] body .modal-content .ui-jqgrid-bdiv{overflow-x:auto!important;max-width:100%!important}\nhtml[data-ny-exam-page="on"] body .popover,html[data-ny-study-page="on"] body .popover{\n  background:var(--ny-surface)!important;color:var(--ny-text)!important;border-color:var(--ny-line)!important;\n}\nhtml[data-ny-exam-page="on"] body .popover-content,html[data-ny-study-page="on"] body .popover-content{color:var(--ny-text)!important}\nhtml[data-ny-exam-page="on"] body .ui-jqdialog,html[data-ny-study-page="on"] body .ui-jqdialog{\n  background:var(--ny-surface)!important;color:var(--ny-text)!important;border-color:var(--ny-line)!important;\n}\nhtml[data-ny-exam-page="on"] body #alertmod_tabGrid .ui-jqdialog-content,html[data-ny-study-page="on"] body #alertmod_tabGrid .ui-jqdialog-content,\nhtml[data-ny-exam-page="on"] body #alertmod_tabGrid .ui-jqalerttext,html[data-ny-study-page="on"] body #alertmod_tabGrid .ui-jqalerttext{color:var(--ny-text)!important}\n\n@media(max-width:720px){\n  html[data-ny-exam-page=on] #yhgnPage #innerContainer{width:calc(100% - 24px)!important;padding:14px 12px!important}\n  html[data-ny-exam-page="on"] #innerContainer :is(.col-md-3,.col-sm-4){width:100%;max-width:100%;padding:0!important}\n  html[data-ny-exam-page="on"] #innerContainer :is(label,.control-label,.col-sm-8){width:100%;padding-left:0;padding-right:0;text-align:left;float:none}\n}\n\n/* Match the shared rail on standalone pages. The parent workspace owns iframe navigation. */\n@media screen and (min-width:741px){\n  html[data-nymx=on][data-ny-special-nav] body{box-sizing:border-box!important;width:100%!important;padding-left:clamp(218px,16vw,302px)!important}\n}\n';
     }
   });
 
@@ -23772,7 +23923,7 @@ Component that was made reactive: `,
     }))), "n");
     return n.displayName = e, n;
   }
-  var z, B, V, J, Y, ne, re, ie, X, ae, ge, _e, ve, we, Te, Ee, De, Ge, Qe, rt, it, at2, ot, Bt, en, tn, nn, rn, an, on, sn, cn, un;
+  var z, B, V, J, Y, ne, re, ie, X, ae, ge, _e, ve, we, Te, Ee, De, He, Ue, Ge, Qe, rt, it, at2, ot, Bt, en, tn, nn, rn, an, on, sn, cn, un;
   var init_miuix_vue = __esm({
     "node_modules/miuix-vue/dist/miuix-vue.js"() {
       init_vue_runtime_esm_bundler();
@@ -24232,6 +24383,38 @@ Component that was made reactive: `,
           ]));
         }
       });
+      He = ["disabled"];
+      Ue = /* @__PURE__ */ defineComponent({
+        name: "MiuixIconButton",
+        __name: "IconButton",
+        props: {
+          disabled: {
+            type: Boolean,
+            default: false
+          },
+          holdDown: {
+            type: Boolean,
+            default: false
+          }
+        },
+        emits: ["click"],
+        setup(e, { emit: t }) {
+          let n = e, r = t;
+          function i(e2) {
+            n.disabled || r("click", e2);
+          }
+          __name(i, "i");
+          return (e2, t2) => (openBlock(), createElementBlock("button", {
+            type: "button",
+            class: normalizeClass(["m-icon-button", {
+              "m-icon-button--disabled": n.disabled,
+              "m-icon-button--hold-down": n.holdDown
+            }]),
+            disabled: n.disabled,
+            onClick: i
+          }, [renderSlot(e2.$slots, "default")], 10, He));
+        }
+      });
       Ge = 26 * 0.09;
       Qe = 7 / 56 * 26;
       __name(nt, "nt");
@@ -24585,7 +24768,7 @@ button.course{padding:10px 11px;gap:2px}
   var exam_view_default;
   var init_exam_view = __esm({
     "src/exam-view.css"() {
-      exam_view_default = ':host{display:block!important;width:100%!important;max-width:1272px!important;margin:0 auto!important;padding:24px 24px 0!important;box-sizing:border-box!important;font-family:MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif}\n.exam-workspace{display:flex;flex-direction:column;gap:16px;color:var(--ny-text);font:14px/1.55 MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;min-width:0;max-width:100%}\n.exam-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.exam-head-text h1{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:26px;font-weight:650}\n.exam-head-text h1 svg{color:var(--ny-blue)}\n.exam-sub{margin:0;color:var(--ny-sub);font-size:14px}\n.exam-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.exam-top-actions .m-button{background:var(--ny-surface)!important;color:var(--ny-text)!important;border-radius:14px!important;min-height:38px;padding:9px 16px;font-weight:500}\n.exam-main-card{background:var(--ny-surface);border-radius:22px;padding:20px 22px 22px;box-shadow:0 3px 16px #1b376006;min-width:0;box-sizing:border-box}\n.exam-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}\n.exam-controls-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0;flex:1}\n.exam-controls .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--ny-control);flex:none}\n.exam-controls .seg button{border:0;border-radius:11px;padding:8px 16px;background:transparent;color:var(--ny-body);font:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}\n.exam-controls .seg button[aria-pressed=true]{background:var(--ny-surface);color:var(--ny-blue);box-shadow:0 1px 6px #19386314}\n.exam-keyword{flex:1 1 190px;max-width:340px;min-width:140px;min-height:40px;padding:0 14px;border-radius:13px;border:0;background:var(--ny-control);color:var(--ny-text);font:inherit;font-size:14px;box-sizing:border-box}\n.exam-keyword::placeholder{color:var(--ny-sub)}\n.exam-keyword:focus{outline:2px solid var(--ny-blue)}\n.exam-cal-wrap{min-width:0}\n.exam-cal-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}\n.month-stepper{display:flex;align-items:center;gap:8px}\n.month-stepper button{width:32px;height:32px;border-radius:50%;border:0;background:var(--ny-control);color:var(--ny-text);font-size:19px;line-height:1;cursor:pointer;padding:0}\n.month-stepper button:disabled{opacity:.35;cursor:default}\n.month-stepper strong{font-size:17px;min-width:118px;text-align:center}\n.month-pills{display:flex;gap:6px;flex-wrap:wrap}\n.month-pills button{border:0;border-radius:10px;padding:6px 11px;background:var(--ny-control);color:var(--ny-body);font:inherit;font-size:12px;cursor:pointer}\n.month-pills button[aria-pressed=true]{background:var(--ny-tint);color:var(--ny-blue);font-weight:600}\n.month-count{margin-left:auto;color:var(--ny-sub);font-size:13px}\n.exam-month-scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;touch-action:pan-x pan-y pinch-zoom}\n.exam-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:744px}\n.weekday-head{text-align:center;font-weight:600;font-size:13px;color:var(--ny-body);padding:4px 0 8px}\n.exam-day{min-height:114px;border-radius:14px;background:var(--ny-subtle);border:1px solid var(--ny-line);padding:8px;display:flex;flex-direction:column;gap:5px;min-width:0;box-sizing:border-box}\n.exam-day.blank{background:transparent;border-color:transparent}\n.exam-day.has-exams{background:var(--ny-bg)}\n.exam-day.is-today{border-color:var(--ny-blue)}\n.day-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ny-sub);margin-bottom:2px}\n.day-top em{font-style:normal;color:var(--ny-blue);font-weight:600}\n.day-top small{color:var(--ny-blue);font-weight:600}\n.mini-course{align-items:flex-start;border:0;border-radius:9px;padding:6px 7px;text-align:left;background:var(--base);color:var(--deep);cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;overflow-wrap:anywhere;box-sizing:border-box;width:100%}\n.mini-course b{font-size:11px;font-weight:600;opacity:.88}\n.mini-course span{font-size:12px;font-weight:650;line-height:1.3}\n.mini-course small{font-size:10px;opacity:.82;line-height:1.3;overflow-wrap:anywhere}\n.mini-course[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--accent)}\n.more-tip{font-size:11px;color:var(--ny-sub);line-height:1.35}\n.exam-timeline-wrap{min-width:0}\n.exam-timeline{display:flex;flex-direction:column;padding:2px 0 4px}\n.timeline-group{display:grid;grid-template-columns:132px minmax(0,1fr);position:relative;padding-bottom:22px}\n.timeline-rail{position:relative;padding:4px 22px 0 0;text-align:right}\n.rail-dot{position:absolute;right:-7px;top:11px;width:13px;height:13px;border-radius:50%;background:var(--ny-blue);border:3px solid var(--ny-surface);box-shadow:0 0 0 2px var(--ny-blue);box-sizing:border-box;z-index:2}\n.timeline-group:not(:last-child) .timeline-rail::after{content:"";position:absolute;top:26px;bottom:0;right:0;width:2px;background:var(--ny-line)}\n.timeline-group.past .rail-dot{background:var(--ny-outline);box-shadow:0 0 0 2px var(--ny-outline)}\n.rail-date{display:flex;flex-direction:column;gap:2px}\n.rail-date b{font-size:17px;color:var(--ny-text)}\n.timeline-group.past .rail-date b{color:var(--ny-sub)}\n.rail-date span{font-size:12px;color:var(--ny-sub)}\n.rail-date em{font-style:normal;font-size:11px;color:var(--ny-blue);font-weight:600}\n.timeline-body{padding-left:24px;min-width:0;display:flex;flex-direction:column;gap:14px}\n.timeline-section{display:flex;flex-direction:column;gap:9px;min-width:0}\n.timeline-item{display:flex;flex-direction:column;gap:6px;min-width:0}\n.timeline-item .exam-card{padding:11px 14px;border-radius:14px}\n.timeline-item .exam-card b{font-size:15px}\n.undated-block{border-top:1px solid var(--ny-line);padding-top:14px;margin-top:8px;display:flex;flex-direction:column;gap:10px}\n.undated-block h3{margin:0;font-size:15px;color:var(--ny-body)}\n.exam-card{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;border:0;border-radius:16px;background:var(--base);color:var(--deep);text-align:left;cursor:pointer;font:inherit;box-sizing:border-box;overflow-wrap:anywhere}\n.exam-card b{font-size:16px}\n.exam-card .location{font-size:13px;font-weight:500}\n.exam-detail{border-radius:15px;padding:14px 16px;background:var(--ny-bg);color:var(--ny-text);border:1px solid var(--ny-line);border-left:4px solid var(--accent);box-sizing:border-box}\n.exam-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px}\n.exam-detail-grid div{display:flex;flex-direction:column;gap:2px;min-width:0}\n.exam-detail-grid span{font-size:12px;color:var(--ny-sub)}\n.exam-detail-grid b{font-size:14px;color:var(--ny-text);font-weight:550;overflow-wrap:anywhere}\n.exam-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}\n.exam-detail-actions button{border:0;border-radius:10px;padding:7px 12px;background:var(--ny-surface);color:var(--ny-blue);font:inherit;font-size:13px;cursor:pointer}\n.exam-table-wrap{background:var(--ny-surface);border-radius:16px;overflow:auto;border:1px solid var(--ny-line);max-width:100%}\n.exam-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}\n.exam-table th{background:var(--ny-header);color:var(--ny-body);padding:12px 14px;white-space:nowrap;font-weight:600}\n.exam-table td{padding:12px 14px;border-top:1px solid var(--ny-line);color:var(--ny-text);white-space:nowrap}\n.exam-table td.title{white-space:normal;min-width:150px;font-weight:550}\n.exam-table tbody tr{cursor:pointer}\n.exam-table tbody tr:hover td{background:var(--ny-hover)}\n.exam-table tbody tr.selected td{background:var(--ny-tint)}\n.exam-table .detail-tr{cursor:default}\n.exam-table .detail-tr td{padding:0;border-top:0;white-space:normal}\n.exam-empty{background:var(--ny-subtle);border-radius:16px;padding:36px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ny-sub);text-align:center}\n.exam-empty strong{color:var(--ny-text);font-size:17px}\n.exam-pager-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}\n.exam-pager-row button{border:0;border-radius:10px;padding:7px 12px;background:var(--ny-control);color:var(--ny-blue);font:inherit;font-size:13px;cursor:pointer}\n.exam-pager-row span{color:var(--ny-sub);font-size:13px;margin:0 6px}\n.exam-origin-banner{padding:14px 18px;border-radius:16px;background:var(--ny-tint);color:var(--ny-blue);font-size:14px}\n@media(max-width:720px){\n :host{max-width:100%!important;padding:14px 12px 0!important}\n .exam-head-text h1{font-size:21px}\n .exam-sub{font-size:13px}\n .exam-main-card{padding:14px 12px;border-radius:18px}\n .exam-controls{gap:10px;margin-bottom:12px}\n .exam-controls-left{gap:10px;width:100%}\n .exam-controls .seg{width:100%}\n .exam-controls .seg button{flex:1;padding:8px 10px}\n .exam-keyword{max-width:none;width:100%;flex-basis:100%}\n .month-stepper strong{min-width:104px;font-size:16px}\n .month-count{margin-left:0}\n .exam-month-grid{min-width:680px}\n .timeline-group{grid-template-columns:86px minmax(0,1fr)}\n .timeline-rail{padding-right:16px}\n .rail-date b{font-size:15px}\n .rail-date span{font-size:11px}\n .timeline-body{padding-left:14px}\n .exam-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n}\n.exam-detail{--accent:hsl(var(--course-hue) 70% 52%)}\n.exam-cal-head+.exam-detail{margin-bottom:14px}\n.exam-table td.title button{font:inherit;color:var(--ny-blue);text-align:left}\n.exam-pager-row button:disabled{opacity:.45;cursor:default}\n.exam-top-actions .m-button{white-space:nowrap}\n.exam-head-row a{color:var(--ny-blue);text-decoration:none;font-size:14px}\n.exam-detail h3{margin:0 0 10px}\n.exam-day .mini-course:hover{box-shadow:inset 0 0 0 1px var(--accent)}\n';
+      exam_view_default = ':host{display:block!important;width:100%!important;max-width:1272px!important;margin:0 auto!important;padding:24px 24px 0!important;box-sizing:border-box!important;font-family:MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif}\n.exam-workspace{display:flex;flex-direction:column;gap:16px;color:var(--ny-text);font:14px/1.55 MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;min-width:0;max-width:100%}\n.exam-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.exam-sub{margin:0;color:var(--ny-sub);font-size:14px}\n.exam-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.exam-top-actions .m-button{background:var(--ny-surface)!important;color:var(--ny-text)!important;border-radius:14px!important;min-height:38px;padding:9px 16px;font-weight:500}\n.exam-main-card{background:var(--ny-surface);border-radius:22px;padding:20px 22px 22px;box-shadow:0 3px 16px #1b376006;min-width:0;box-sizing:border-box}\n.exam-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}\n.exam-controls-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0;flex:1}\n.exam-controls .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--ny-control);flex:none}\n.exam-controls .seg button{border:0;border-radius:11px;padding:8px 16px;background:transparent;color:var(--ny-body);font:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}\n.exam-controls .seg button[aria-pressed=true]{background:var(--ny-surface);color:var(--ny-blue);box-shadow:0 1px 6px #19386314}\n.exam-keyword{flex:1 1 190px;max-width:340px;min-width:140px;min-height:40px;padding:0 14px;border-radius:13px;border:0;background:var(--ny-control);color:var(--ny-text);font:inherit;font-size:14px;box-sizing:border-box}\n.exam-keyword::placeholder{color:var(--ny-sub)}\n.exam-keyword:focus{outline:2px solid var(--ny-blue)}\n.exam-cal-wrap{min-width:0}\n.exam-cal-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}\n.month-stepper{display:flex;align-items:center;gap:8px}\n.month-stepper button{width:32px;height:32px;border-radius:50%;border:0;background:var(--ny-control);color:var(--ny-text);font-size:19px;line-height:1;cursor:pointer;padding:0}\n.month-stepper button:disabled{opacity:.35;cursor:default}\n.month-stepper strong{font-size:17px;min-width:118px;text-align:center}\n.month-pills{display:flex;gap:6px;flex-wrap:wrap}\n.month-pills button{border:0;border-radius:10px;padding:6px 11px;background:var(--ny-control);color:var(--ny-body);font:inherit;font-size:12px;cursor:pointer}\n.month-pills button[aria-pressed=true]{background:var(--ny-tint);color:var(--ny-blue);font-weight:600}\n.month-count{margin-left:auto;color:var(--ny-sub);font-size:13px}\n.exam-month-scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;touch-action:pan-x pan-y pinch-zoom}\n.exam-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:744px}\n.weekday-head{text-align:center;font-weight:600;font-size:13px;color:var(--ny-body);padding:4px 0 8px}\n.exam-day{min-height:114px;border-radius:14px;background:var(--ny-subtle);border:1px solid var(--ny-line);padding:8px;display:flex;flex-direction:column;gap:5px;min-width:0;box-sizing:border-box}\n.exam-day.blank{background:transparent;border-color:transparent}\n.exam-day.has-exams{background:var(--ny-bg)}\n.exam-day.is-today{border-color:var(--ny-blue)}\n.day-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ny-sub);margin-bottom:2px}\n.day-top em{font-style:normal;color:var(--ny-blue);font-weight:600}\n.day-top small{color:var(--ny-blue);font-weight:600}\n.mini-course{align-items:flex-start;border:0;border-radius:9px;padding:6px 7px;text-align:left;background:var(--base);color:var(--deep);cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;overflow-wrap:anywhere;box-sizing:border-box;width:100%}\n.mini-course b{font-size:11px;font-weight:600;opacity:.88}\n.mini-course span{font-size:12px;font-weight:650;line-height:1.3}\n.mini-course small{font-size:10px;opacity:.82;line-height:1.3;overflow-wrap:anywhere}\n.mini-course[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--accent)}\n.more-tip{font-size:11px;color:var(--ny-sub);line-height:1.35}\n.exam-timeline-wrap{min-width:0}\n.exam-timeline{display:flex;flex-direction:column;padding:2px 0 4px}\n.timeline-group{display:grid;grid-template-columns:132px minmax(0,1fr);position:relative;padding-bottom:22px}\n.timeline-rail{position:relative;padding:4px 22px 0 0;text-align:right}\n.rail-dot{position:absolute;right:-7px;top:11px;width:13px;height:13px;border-radius:50%;background:var(--ny-blue);border:3px solid var(--ny-surface);box-shadow:0 0 0 2px var(--ny-blue);box-sizing:border-box;z-index:2}\n.timeline-group:not(:last-child) .timeline-rail::after{content:"";position:absolute;top:26px;bottom:0;right:0;width:2px;background:var(--ny-line)}\n.timeline-group.past .rail-dot{background:var(--ny-outline);box-shadow:0 0 0 2px var(--ny-outline)}\n.rail-date{display:flex;flex-direction:column;gap:2px}\n.rail-date b{font-size:17px;color:var(--ny-text)}\n.timeline-group.past .rail-date b{color:var(--ny-sub)}\n.rail-date span{font-size:12px;color:var(--ny-sub)}\n.rail-date em{font-style:normal;font-size:11px;color:var(--ny-blue);font-weight:600}\n.timeline-body{padding-left:24px;min-width:0;display:flex;flex-direction:column;gap:14px}\n.timeline-section{display:flex;flex-direction:column;gap:9px;min-width:0}\n.timeline-item{display:flex;flex-direction:column;gap:6px;min-width:0}\n.timeline-item .exam-card{padding:11px 14px;border-radius:14px}\n.timeline-item .exam-card b{font-size:15px}\n.undated-block{border-top:1px solid var(--ny-line);padding-top:14px;margin-top:8px;display:flex;flex-direction:column;gap:10px}\n.undated-block h3{margin:0;font-size:15px;color:var(--ny-body)}\n.exam-card{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;border:0;border-radius:16px;background:var(--base);color:var(--deep);text-align:left;cursor:pointer;font:inherit;box-sizing:border-box;overflow-wrap:anywhere}\n.exam-card b{font-size:16px}\n.exam-card .location{font-size:13px;font-weight:500}\n.exam-detail{border-radius:15px;padding:14px 16px;background:var(--ny-bg);color:var(--ny-text);border:1px solid var(--ny-line);border-left:4px solid var(--accent);box-sizing:border-box}\n.exam-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px}\n.exam-detail-grid div{display:flex;flex-direction:column;gap:2px;min-width:0}\n.exam-detail-grid span{font-size:12px;color:var(--ny-sub)}\n.exam-detail-grid b{font-size:14px;color:var(--ny-text);font-weight:550;overflow-wrap:anywhere}\n.exam-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}\n.exam-detail-actions button{border:0;border-radius:10px;padding:7px 12px;background:var(--ny-surface);color:var(--ny-blue);font:inherit;font-size:13px;cursor:pointer}\n.exam-table-wrap{background:var(--ny-surface);border-radius:16px;overflow:auto;border:1px solid var(--ny-line);max-width:100%}\n.exam-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}\n.exam-table th{background:var(--ny-header);color:var(--ny-body);padding:12px 14px;white-space:nowrap;font-weight:600}\n.exam-table td{padding:12px 14px;border-top:1px solid var(--ny-line);color:var(--ny-text);white-space:nowrap}\n.exam-table td.title{white-space:normal;min-width:150px;font-weight:550}\n.exam-table tbody tr{cursor:pointer}\n.exam-table tbody tr:hover td{background:var(--ny-hover)}\n.exam-table tbody tr.selected td{background:var(--ny-tint)}\n.exam-table .detail-tr{cursor:default}\n.exam-table .detail-tr td{padding:0;border-top:0;white-space:normal}\n.exam-empty{background:var(--ny-subtle);border-radius:16px;padding:36px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ny-sub);text-align:center}\n.exam-empty strong{color:var(--ny-text);font-size:17px}\n.exam-pager-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}\n.exam-pager-row button{border:0;border-radius:10px;padding:7px 12px;background:var(--ny-control);color:var(--ny-blue);font:inherit;font-size:13px;cursor:pointer}\n.exam-pager-row span{color:var(--ny-sub);font-size:13px;margin:0 6px}\n.exam-origin-banner{padding:14px 18px;border-radius:16px;background:var(--ny-tint);color:var(--ny-blue);font-size:14px}\n@media(max-width:720px){\n :host{max-width:100%!important;padding:14px 12px 0!important}\n .exam-sub{font-size:13px}\n .exam-main-card{padding:14px 12px;border-radius:18px}\n .exam-controls{gap:10px;margin-bottom:12px}\n .exam-controls-left{gap:10px;width:100%}\n .exam-controls .seg{width:100%}\n .exam-controls .seg button{flex:1;padding:8px 10px}\n .exam-keyword{max-width:none;width:100%;flex-basis:100%}\n .month-stepper strong{min-width:104px;font-size:16px}\n .month-count{margin-left:0}\n .exam-month-grid{min-width:680px}\n .timeline-group{grid-template-columns:86px minmax(0,1fr)}\n .timeline-rail{padding-right:16px}\n .rail-date b{font-size:15px}\n .rail-date span{font-size:11px}\n .timeline-body{padding-left:14px}\n .exam-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n}\n.exam-detail{--accent:hsl(var(--course-hue) 70% 52%)}\n.exam-cal-head+.exam-detail{margin-bottom:14px}\n.exam-table td.title button{font:inherit;color:var(--ny-blue);text-align:left}\n.exam-pager-row button:disabled{opacity:.45;cursor:default}\n.exam-top-actions .m-button{white-space:nowrap}\n.exam-detail h3{margin:0 0 10px}\n.exam-day .mini-course:hover{box-shadow:inset 0 0 0 1px var(--accent)}\n.exam-workspace .page-heading{margin:0}\n.exam-workspace .page-heading h1{display:flex;gap:10px;font-weight:650}\n.exam-workspace .page-heading h1 svg{color:var(--ny-blue);flex:none}\n';
     }
   });
 
@@ -27306,43 +27489,60 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       location.assign(homepage);
     }
     __name(go, "go");
+    let frame3 = null, timer = 0, poll = 0;
+    function stopLoading() {
+      clearTimeout(timer);
+      clearInterval(poll);
+      frame3?.remove();
+      frame3 = null;
+    }
+    __name(stopLoading, "stopLoading");
     function updateRows() {
       const newest = read3(catalogKey, []);
-      if (Array.isArray(newest)) rows.value = newest;
+      if (Array.isArray(newest) && newest.length) {
+        rows.value = newest;
+        stopLoading();
+      }
     }
     __name(updateRows, "updateRows");
+    function fetchMenu() {
+      if (!schoolSite || frame3 || rows.value.length) return;
+      const source = document.createElement("iframe");
+      frame3 = source;
+      source.name = "ny-menu-source";
+      source.title = "教务功能目录";
+      source.hidden = true;
+      source.inert = true;
+      source.style.setProperty("display", "none", "important");
+      const check2 = /* @__PURE__ */ __name(() => {
+        if (frame3 !== source) return;
+        const doc2 = source.contentDocument;
+        if (!doc2?.body || !sameSite(doc2.location) || sitePath(doc2.location) !== sitePath(new URL(homepage))) return;
+        const { items } = scan(doc2);
+        if (!items.length) return;
+        rows.value = items.map(({ key: key4, title, path, group }) => ({ key: key4, title, path, group }));
+        remember(rows.value);
+        stopLoading();
+      }, "check");
+      source.addEventListener("load", () => {
+        if (frame3 !== source) return;
+        check2();
+        if (frame3 === source && !poll) poll = setInterval(check2, 350);
+      });
+      timer = setTimeout(stopLoading, 1e4);
+      source.src = homepage;
+      document.body.appendChild(source);
+    }
+    __name(fetchMenu, "fetchMenu");
     window.addEventListener("storage", (e) => {
       if (e.key === catalogKey) updateRows();
     });
-    window.addEventListener("pageshow", updateRows);
-    let requested = false;
-    function fetchMenu() {
-      if (requested || rows.value.length) return;
-      requested = true;
-      const frame3 = document.createElement("iframe");
-      frame3.hidden = true;
-      frame3.title = "教务功能目录";
-      frame3.addEventListener("load", () => {
-        let ticks = 0;
-        const check2 = /* @__PURE__ */ __name(() => {
-          const updated = read3(catalogKey, []);
-          if (updated.length) {
-            rows.value = updated;
-            frame3.remove();
-            return;
-          }
-          if (++ticks < 15) setTimeout(check2, 250);
-          else {
-            frame3.remove();
-            requested = false;
-          }
-        }, "check");
-        check2();
-      }, { once: true });
-      frame3.src = homepage;
-      document.body.appendChild(frame3);
-    }
-    __name(fetchMenu, "fetchMenu");
+    window.addEventListener("pagehide", stopLoading);
+    window.addEventListener("pageshow", () => {
+      updateRows();
+      fetchMenu();
+    });
+    nextTick(fetchMenu);
     return () => {
       const q = term2.value.trim();
       const found = rows.value.filter((x) => matches(x, q));
@@ -27374,8 +27574,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
           onPick: pick2,
           direct: true,
           mobileOpen: mobileOpen.value,
-          sub: /* @__PURE__ */ __name((g) => opened.value === g ? (g === "我的收藏" ? starred : rows.value.filter((x) => x.group === g)).map(link) : null, "sub"),
-          opened: !rows.value.length ? h(Y, { onClick: fetchMenu }, () => "读取学校菜单") : null
+          sub: /* @__PURE__ */ __name((g) => opened.value === g ? (g === "我的收藏" ? starred : rows.value.filter((x) => x.group === g)).map(link) : null, "sub")
         })
       ]);
     };
@@ -27402,6 +27601,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
   var init_workspace = __esm({
     "src/workspace.js"() {
       init_site();
+      init_menu();
       init_njupt();
       init_vue_runtime_esm_bundler();
       init_miuix_vue();
@@ -27673,6 +27873,28 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     }
   });
 
+  // src/special-heading.js
+  function specialHeading(host, glyph) {
+    const topLevel2 = document.documentElement.hasAttribute("data-ny-special-nav");
+    const nav = topLevel2 ? independentNav(icon) : null;
+    const style = document.createElement("style");
+    style.textContent = workspace_default;
+    host.shadowRoot.prepend(style);
+    return () => h("div", { class: "page-heading" }, [
+      h("h1", [icon(glyph, 24), document.title.trim() || document.querySelector("#show-head .navbar-brand")?.textContent.trim()]),
+      nav?.()
+    ]);
+  }
+  var init_special_heading = __esm({
+    "src/special-heading.js"() {
+      init_vue_runtime_esm_bundler();
+      init_panel2();
+      init_workspace();
+      init_workspace2();
+      __name(specialHeading, "specialHeading");
+    }
+  });
+
   // src/exam-view.js
   var exam_view_exports = {};
   __export(exam_view_exports, {
@@ -27767,6 +27989,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     const mount2 = document.createElement("div");
     mount2.className = "desktop app exam-page";
     shadow.append(style, mount2);
+    const heading3 = specialHeading(host, "cal");
     const mobile = matchMedia("(max-width: 720px)");
     let saved2 = "";
     try {
@@ -28011,13 +28234,12 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
           const total = all2.length;
           const originalOpen = showOriginal.value;
           return h("div", { class: "exam-workspace" }, [
+            heading3(),
             h("div", { class: "exam-head-row" }, [
               h("div", { class: "exam-head-text" }, [
-                h("h1", [icon("cal", 24), "考试安排"]),
                 h("p", { class: "exam-sub" }, `${termLabel.value ? termLabel.value + " · " : ""}${data.value.multiple ? "本页" : "共"} ${total} 场考试 · ${upcoming} 场未结束${q ? ` · 筛选后 ${filtered.length} 场` : ""}`)
               ]),
               h("div", { class: "exam-top-actions" }, [
-                window === window.top ? h("a", { href: homepage }, "教务首页") : null,
                 h(Y, { onClick: /* @__PURE__ */ __name(() => document.querySelector("#searchForm")?.scrollIntoView({ block: "center" }), "onClick") }, () => "查询条件"),
                 document.querySelector("#btn_dc") ? h(Y, { onClick: /* @__PURE__ */ __name(() => document.querySelector("#btn_dc")?.click(), "onClick") }, () => "导出") : null,
                 h(Y, { onClick: showOriginalBlock }, () => originalOpen ? "收起原表格" : "查看原表格")
@@ -28075,8 +28297,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       init_calendar();
       init_exam_view();
       init_periods();
-      init_panel2();
-      init_site();
+      init_special_heading();
       clean6 = /* @__PURE__ */ __name((value2) => String(value2 == null ? "" : value2).replace(/\s+/g, " ").trim(), "clean");
       weekNames = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
       monthNames = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
@@ -28101,7 +28322,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
   var study_view_default;
   var init_study_view = __esm({
     "src/study-view.css"() {
-      study_view_default = '.study-workspace{display:flex;flex-direction:column;gap:16px;color:var(--ny-text);font:14px/1.55 MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif}\n.study-head h1{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:26px;font-weight:650}\n.study-head h1 svg{color:var(--ny-blue)}\n.study-head p{margin:0;color:var(--ny-sub);font-size:14px}\n.study-info-card{background:var(--ny-surface);border-radius:20px;padding:16px 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 22px;box-shadow:0 3px 16px #1b376006}\n.info-item{display:flex;flex-direction:column;gap:2px}\n.info-item small{font-size:12px;color:var(--ny-sub)}\n.info-item b{font-size:15px;font-weight:600;color:var(--ny-text)}\n.study-summary-grid{display:grid;grid-template-columns:minmax(260px,1.5fr) repeat(3,minmax(150px,1fr));gap:14px}\n.sum-card{background:var(--ny-surface);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 16px #1b376006}\n.sum-card small{color:var(--ny-sub);font-size:13px}\n.sum-card>b{font-size:26px;font-weight:650}\n.sum-card>span{font-size:12px;color:var(--ny-sub)}\n.primary-sum{background:var(--ny-tint)}\n.sum-numbers{display:flex;align-items:baseline;gap:8px}\n.sum-numbers b{font-size:32px;color:var(--ny-blue);font-weight:700}\n.sum-numbers span{color:var(--ny-sub);font-size:15px}\n.big-progress{height:8px;border-radius:6px;background:color-mix(in srgb,var(--ny-blue) 16%,transparent);overflow:hidden;margin:4px 0}\n.big-progress i{display:block;height:100%;background:var(--ny-blue);border-radius:6px}\n.sum-foot{display:flex;justify-content:space-between;font-size:12px;color:var(--ny-sub)}\n.sum-foot em{font-style:normal;color:var(--ny-blue);font-weight:600}\n.num-ok{color:var(--ny-success)}.num-blue{color:var(--ny-blue)}.num-warn{color:var(--ny-warning)}\n.study-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n:is(.study-tabs-row,.study-filter-bar) .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--ny-control)}\n:is(.study-tabs-row,.study-filter-bar) .seg button{border:0;border-radius:10px;padding:8px 16px;background:transparent;color:var(--ny-body);font:inherit;font-size:14px;font-weight:550;cursor:pointer}\n:is(.study-tabs-row,.study-filter-bar) .seg button[aria-pressed=true]{background:var(--ny-surface);color:var(--ny-blue);box-shadow:0 2px 8px #10264c14}\n.tab-actions{display:flex;gap:8px}\n.study-panel{background:var(--ny-surface);border-radius:22px;padding:18px 22px;box-shadow:0 3px 16px #1b376006}\n.study-legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid var(--ny-line);font-size:12px;color:var(--ny-body)}\n.study-legend span{display:inline-flex;align-items:center;gap:6px}\n.study-legend .hint{margin-left:auto;color:var(--ny-sub)}\n.dot{width:9px;height:9px;border-radius:50%;display:inline-block}\n.dot.ok{background:var(--ny-success)}.dot.part{background:var(--ny-blue)}.dot.warn{background:var(--ny-warning)}\n.study-tree{display:flex;flex-direction:column;gap:10px}\n.study-tree-nodes{display:flex;flex-direction:column;gap:10px}\n.study-tree-nodes.is-nested{margin-left:22px;padding-left:16px;border-left:2px solid var(--ny-line)}\n.study-node-box{border-radius:16px;background:var(--ny-subtle);border:1px solid var(--ny-line);overflow:hidden}\n.study-node-box.tone-ok{border-color:color-mix(in srgb,var(--ny-success) 28%,var(--ny-line))}\n.study-node-box.tone-warn{border-color:color-mix(in srgb,var(--ny-warning) 38%,var(--ny-line))}\n.node-row{display:flex;align-items:center;gap:12px;padding:14px 16px}\n.caret{width:28px;height:28px;border-radius:8px;border:0;background:var(--ny-control);color:var(--ny-blue);font-size:14px;cursor:pointer;flex:none}\n.leaf-dot{width:8px;height:8px;border-radius:50%;background:var(--ny-blue);margin:0 10px;flex:none}\n.node-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}\n.node-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.node-title strong{font-size:16px;color:var(--ny-text);font-weight:600}\n.relation{font-size:11px;padding:2px 7px;border-radius:7px;background:var(--ny-warning-bg);color:var(--ny-warning);font-weight:600}\n.xf-state{font-size:11px;padding:2px 8px;border-radius:7px;background:var(--ny-tint);color:var(--ny-blue)}\n.tone-warn>.node-row .xf-state{background:var(--ny-warning-bg);color:var(--ny-warning)}\n.node-credits{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ny-sub)}\n.node-credits b{color:var(--ny-body)}\n.node-credits em{font-style:normal;color:var(--ny-warning);font-weight:600}\n.node-credits small{color:var(--ny-success)}\n.progress-track{width:140px;height:6px;border-radius:4px;background:var(--ny-line);overflow:hidden}\n.progress-track i{display:block;height:100%;background:var(--ny-blue);border-radius:4px}\n.node-note{margin:0;color:var(--ny-sub)}\n.more-btn{border:0;border-radius:11px;padding:8px 13px;background:var(--ny-tint);color:var(--ny-blue);font:inherit;font-size:13px;font-weight:550;cursor:pointer;white-space:nowrap;flex:none}\n.node-course-panel{padding:0 14px 14px 54px}\n.study-table-scroll{overflow-x:auto;border-radius:14px;background:var(--ny-surface)}\n.study-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}\n.study-table th{background:var(--ny-header);color:var(--ny-body);font-weight:600;padding:11px 12px;white-space:nowrap}\n.study-table th.narrow{white-space:nowrap}\n.study-table td{padding:11px 12px;border-top:1px solid var(--ny-line);color:var(--ny-text);white-space:nowrap}\n.study-table td.name{font-weight:550;white-space:normal;min-width:150px}\n.status-badge{display:inline-block;border:0;border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;font-weight:550;cursor:pointer;white-space:nowrap}\n.tone-done{background:var(--ny-success-bg);color:var(--ny-success)}\n.tone-doing{background:var(--ny-tint);color:var(--ny-blue)}\n.tone-todo{background:var(--ny-control);color:var(--ny-sub)}\n.tone-fail{background:var(--ny-danger-bg);color:var(--ny-danger)}\n.tone-replace{background:var(--ny-purple-bg);color:var(--ny-purple)}\n.code-link,.link-btn{border:0;background:none;color:var(--ny-blue);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:0}\n.degree-tag{font-size:10px;margin-left:6px;padding:1px 5px;border-radius:5px;background:var(--ny-warning-bg);color:var(--ny-warning);vertical-align:middle}\n.study-list-view{display:flex;flex-direction:column;gap:14px}\n.study-chart-card{background:var(--ny-surface);border-radius:22px;padding:18px 22px;box-shadow:0 3px 16px #1b376006}\n.study-chart-card h3{margin:0 0 10px;font-size:16px}\n.study-chart{width:100%;height:300px}\n.study-filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}\n.small-seg button{padding:6px 12px!important;font-size:13px!important}\n.study-filter-bar select,.study-filter-bar input{border:1px solid var(--ny-line);border-radius:11px;padding:8px 12px;background:var(--ny-control);color:var(--ny-text);font:inherit;font-size:13px}\n.study-filter-bar input{min-width:160px;flex:1;max-width:260px}\n.study-filter-bar .count{margin-left:auto;color:var(--ny-sub);font-size:13px}\n.study-empty{text-align:center;color:var(--ny-sub);padding:28px 0;margin:0}\n.mod-path{max-width:260px;white-space:normal!important;font-size:12px;color:var(--ny-sub)!important}\n:host{display:block!important;width:100%!important;max-width:1272px!important;margin:0 auto!important;padding:24px 24px 4px!important;box-sizing:border-box!important;font-family:MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif}\n.study-workspace,.study-list-view,.study-panel,.study-tree,.study-tree-nodes,.study-node-box,.node-info,.node-course-panel,.study-table-scroll{min-width:0;max-width:100%}\n.study-panel,.sum-card,.study-info-card,.study-chart-card{box-sizing:border-box}\n.study-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}\n.tab-actions .m-button,.study-tabs-row button{font-family:inherit;font-size:14px}\n.tone-extra>.node-row .xf-state,.status-badge.tone-extra{background:var(--ny-purple-bg);color:var(--ny-purple)}\n.study-node-box.tone-extra{border-color:color-mix(in srgb,var(--ny-purple) 28%,var(--ny-line))}\n.study-node-box.is-special{background:var(--ny-surface)}\n.progress-track{flex:1 1 120px;max-width:min(180px,100%)}\n.cert-title{margin:0 0 12px;font-size:17px}\n.cert-group+.cert-group{margin-top:16px}\n.cert-group h4{margin:0 0 8px;font-size:14px;color:var(--ny-body)}\n\n@media(max-width:920px){\n .study-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}\n}\n@media(max-width:720px){\n :host{max-width:100%!important;padding:14px 12px 4px!important}\n .study-head h1{font-size:21px;flex-wrap:wrap}\n .study-head p{font-size:13px}\n .study-info-card{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 16px;gap:12px 14px}\n .info-item b{font-size:14px;overflow-wrap:anywhere}\n .study-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n .primary-sum,.sum-card:last-child{grid-column:1/-1}\n .sum-card{padding:14px;border-radius:16px;gap:5px}\n .sum-card>b{font-size:22px}\n .sum-numbers b{font-size:28px}\n .study-tabs-row{gap:10px}\n :is(.study-tabs-row,.study-filter-bar) .seg{max-width:100%;overflow-x:auto}\n :is(.study-tabs-row,.study-filter-bar) .seg button{padding:8px 12px;font-size:13px;white-space:nowrap}\n .tab-actions{display:flex;gap:8px}\n .study-panel{padding:14px 12px;border-radius:18px}\n .study-legend{gap:10px 14px}\n .study-legend .hint{margin-left:0;width:100%;line-height:1.5}\n .node-row{gap:8px;padding:12px}\n .node-info{flex:1 1 calc(100% - 44px)}\n .node-title strong{font-size:15px;overflow-wrap:anywhere}\n .node-credits{gap:6px 10px}\n .progress-track{flex-basis:100%;max-width:100%}\n .more-btn{margin-left:36px;max-width:calc(100% - 36px);white-space:normal;text-align:left;line-height:1.4}\n .node-course-panel{padding:0 8px 10px}\n .study-tree-nodes.is-nested{margin-left:6px;padding-left:8px}\n .study-filter-bar{gap:8px}\n .study-filter-bar .seg{width:100%;overflow-x:auto}\n .study-filter-bar .seg button{flex:1;padding:6px 8px!important}\n .study-filter-bar select{flex:1 1 calc(50% - 4px);min-width:0;max-width:100%;padding:7px 8px}\n .study-filter-bar input{flex:1 1 100%;max-width:100%;min-width:0}\n .study-filter-bar .count{margin-left:0}\n}\n@media(max-width:720px){\n .sum-card>span{line-height:1.35}\n .study-summary-grid{grid-auto-flow:row}\n}\n\n.study-title,.tab-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n.tab-actions a{color:var(--ny-blue);text-decoration:none}\n.tab-actions .m-button{background:var(--ny-surface);color:var(--ny-text);border-radius:14px}\nspan.status-badge{cursor:default}\n.status-badge.tone-plain{background:var(--ny-control);color:var(--ny-sub)}\n.study-node-box.tone-ok>.node-row :is(.progress-track i,.leaf-dot){background:var(--ny-success)}\n.study-node-box.tone-ok>.node-row .xf-state{background:var(--ny-success-bg);color:var(--ny-success)}\n.study-node-box.tone-warn>.node-row :is(.progress-track i,.leaf-dot){background:var(--ny-warning)}\n.study-tree-nodes.is-nested{margin-right:10px;margin-bottom:10px}\n.study-filter-bar .seg{flex-wrap:wrap}\n.study-table td.mod-path{min-width:155px;overflow-wrap:anywhere}\n.study-chart{overflow:hidden}\n@media(max-width:720px){\n .study-title{gap:6px}\n .study-tree-nodes.is-nested{margin:0 3px 6px;padding-left:5px}\n .node-row{align-items:flex-start;flex-wrap:wrap}\n .sum-card:last-child{display:grid;grid-template-columns:1fr auto;align-items:center}\n .sum-card:last-child b{grid-column:2;grid-row:1/3}\n .sum-card:last-child span{grid-column:1}\n .study-filter-bar .seg button{white-space:nowrap}\n}\n';
+      study_view_default = '.study-workspace{display:flex;flex-direction:column;gap:16px;color:var(--ny-text);font:14px/1.55 MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif}\n.study-info-card{background:var(--ny-surface);border-radius:20px;padding:16px 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 22px;box-shadow:0 3px 16px #1b376006}\n.info-item{display:flex;flex-direction:column;gap:2px}\n.info-item small{font-size:12px;color:var(--ny-sub)}\n.info-item b{font-size:15px;font-weight:600;color:var(--ny-text)}\n.study-page{container:study / inline-size}\n.study-summary-grid{display:grid;grid-template-columns:minmax(260px,1.5fr) repeat(3,minmax(150px,1fr));gap:14px}\n.sum-card{background:var(--ny-surface);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 16px #1b376006}\n.sum-card small{color:var(--ny-sub);font-size:13px}\n.sum-card>b{font-size:26px;font-weight:650}\n.sum-card>span{font-size:12px;color:var(--ny-sub)}\n.primary-sum{background:var(--ny-tint)}\n.sum-numbers{display:flex;align-items:baseline;gap:8px}\n.sum-numbers b{font-size:32px;color:var(--ny-blue);font-weight:700}\n.sum-numbers span{color:var(--ny-sub);font-size:15px}\n.big-progress{height:8px;border-radius:6px;background:color-mix(in srgb,var(--ny-blue) 16%,transparent);overflow:hidden;margin:4px 0}\n.big-progress i{display:block;height:100%;background:var(--ny-blue);border-radius:6px}\n.sum-foot{display:flex;justify-content:space-between;font-size:12px;color:var(--ny-sub)}\n.sum-foot em{font-style:normal;color:var(--ny-blue);font-weight:600}\n.num-ok{color:var(--ny-success)}.num-blue{color:var(--ny-blue)}.num-warn{color:var(--ny-warning)}\n.study-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n:is(.study-tabs-row,.study-filter-bar) .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--ny-control)}\n:is(.study-tabs-row,.study-filter-bar) .seg button{border:0;border-radius:10px;padding:8px 16px;background:transparent;color:var(--ny-body);font:inherit;font-size:14px;font-weight:550;cursor:pointer}\n:is(.study-tabs-row,.study-filter-bar) .seg button[aria-pressed=true]{background:var(--ny-surface);color:var(--ny-blue);box-shadow:0 2px 8px #10264c14}\n.tab-actions{display:flex;gap:8px}\n.study-panel{background:var(--ny-surface);border-radius:22px;padding:18px 22px;box-shadow:0 3px 16px #1b376006}\n.study-legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid var(--ny-line);font-size:12px;color:var(--ny-body)}\n.study-legend span{display:inline-flex;align-items:center;gap:6px}\n.study-legend .hint{margin-left:auto;color:var(--ny-sub)}\n.study-legend .legend-dot{display:inline-block;flex:none;width:9px;height:9px;padding:0;border-radius:50%}\n.study-tree{display:flex;flex-direction:column;gap:10px}\n.study-tree-nodes{display:flex;flex-direction:column;gap:10px}\n.study-tree-nodes.is-nested{margin-left:22px;padding-left:16px;border-left:2px solid var(--ny-line)}\n.study-node-box{border-radius:16px;background:var(--ny-subtle);border:1px solid var(--ny-line);overflow:hidden}\n.study-node-box.tone-ok{border-color:color-mix(in srgb,var(--ny-success) 28%,var(--ny-line))}\n.study-node-box.tone-warn{border-color:color-mix(in srgb,var(--ny-warning) 38%,var(--ny-line))}\n.node-row{display:flex;align-items:center;gap:12px;padding:14px 16px}\n.study-toggle.m-icon-button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;min-width:34px;min-height:34px;border-radius:12px;padding:0;background:var(--ny-control);color:var(--ny-body)}\n.study-toggle.m-icon-button:hover,.study-toggle.m-icon-button[aria-expanded=true]{background:var(--ny-tint);color:var(--ny-blue)}\n.study-toggle svg{display:block;width:17px;height:17px;color:inherit;transition:transform .18s ease}\n.study-toggle[aria-expanded=true] svg{transform:rotate(90deg)}\n.study-toggle:focus-visible,.more-btn:focus-visible{outline:2px solid var(--ny-blue);outline-offset:2px}\n@media(prefers-reduced-motion:reduce){.study-toggle svg{transition:none}}\n.leaf-dot{width:8px;height:8px;border-radius:50%;background:var(--ny-blue);margin:0 13px;flex:none}\n.node-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}\n.node-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.node-title strong{font-size:16px;color:var(--ny-text);font-weight:600}\n.relation{font-size:12px;padding:2px 8px;border-radius:8px;background:var(--ny-control);color:var(--ny-body);font-weight:500}\n.xf-state{font-size:11px;padding:2px 8px;border-radius:7px;background:var(--ny-tint);color:var(--ny-blue)}\n.tone-warn>.node-row .xf-state{background:var(--ny-warning-bg);color:var(--ny-warning)}\n.node-credits{display:flex;align-items:center;gap:10px;min-width:0;font-size:13px;font-variant-numeric:tabular-nums}\n.node-credits b{color:var(--ny-body);font-weight:550;white-space:nowrap}\n.node-credits em{font-style:normal;color:var(--ny-warning);font-weight:550;white-space:nowrap}\n.progress-track{height:6px;flex:1 1 160px;min-width:16px;max-width:180px;border-radius:4px;background:var(--ny-line);overflow:hidden}\n.progress-track i{display:block;height:100%;background:var(--ny-blue);border-radius:4px}\n.node-note{margin:0;color:var(--ny-sub)}\n.more-btn{border:0;border-radius:11px;padding:8px 13px;background:var(--ny-tint);color:var(--ny-blue);font:inherit;font-size:13px;font-weight:550;cursor:pointer;white-space:nowrap;flex:none}\n.node-course-panel{padding:0 14px 14px 54px}\n.study-table-scroll{overflow-x:auto;border-radius:14px;background:var(--ny-surface)}\n.study-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}\n.study-table th{background:var(--ny-header);color:var(--ny-body);font-weight:600;padding:11px 12px;white-space:nowrap}\n.study-table th.narrow{white-space:nowrap}\n.study-table td{padding:11px 12px;border-top:1px solid var(--ny-line);color:var(--ny-text);white-space:nowrap}\n.study-table td.name{font-weight:550;white-space:normal;min-width:150px}\n.status-badge{display:inline-block;border:0;border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;font-weight:550;cursor:pointer;white-space:nowrap}\n.tone-done{background:var(--ny-success-bg);color:var(--ny-success)}\n.tone-doing{background:var(--ny-tint);color:var(--ny-blue)}\n.tone-todo{background:var(--ny-control);color:var(--ny-sub)}\n.tone-fail{background:var(--ny-danger-bg);color:var(--ny-danger)}\n.tone-replace{background:var(--ny-purple-bg);color:var(--ny-purple)}\n.code-link,.link-btn{border:0;background:none;color:var(--ny-blue);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:0}\n.degree-tag{font-size:10px;margin-left:6px;padding:1px 5px;border-radius:5px;background:var(--ny-warning-bg);color:var(--ny-warning);vertical-align:middle}\n.study-list-view{display:flex;flex-direction:column;gap:14px}\n.study-chart-card{background:var(--ny-surface);border-radius:22px;padding:18px 22px;box-shadow:0 3px 16px #1b376006}\n.study-chart-card h3{margin:0 0 10px;font-size:16px}\n.study-chart{width:100%;height:300px}\n.study-filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}\n.small-seg button{padding:6px 12px!important;font-size:13px!important}\n.study-filter-bar select,.study-filter-bar input{border:1px solid var(--ny-line);border-radius:11px;padding:8px 12px;background:var(--ny-control);color:var(--ny-text);font:inherit;font-size:13px}\n.study-filter-bar input{min-width:160px;flex:1;max-width:260px}\n.study-filter-bar .count{margin-left:auto;color:var(--ny-sub);font-size:13px}\n.study-empty{text-align:center;color:var(--ny-sub);padding:28px 0;margin:0}\n.mod-path{max-width:260px;white-space:normal!important;font-size:12px;color:var(--ny-sub)!important}\n:host{display:block!important;width:100%!important;max-width:1272px!important;margin:0 auto!important;padding:24px 24px 4px!important;box-sizing:border-box!important;font-family:MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif}\n.study-workspace,.study-list-view,.study-panel,.study-tree,.study-tree-nodes,.study-node-box,.node-info,.node-course-panel,.study-table-scroll{min-width:0;max-width:100%}\n.study-panel,.sum-card,.study-info-card,.study-chart-card{box-sizing:border-box}\n.study-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}\n.tab-actions .m-button,.study-tabs-row button{font-family:inherit;font-size:14px}\n.status-badge.tone-extra{background:var(--ny-purple-bg);color:var(--ny-purple)}\n.study-node-box.is-special{background:var(--ny-surface)}\n.cert-title{margin:0 0 12px;font-size:17px}\n.cert-group+.cert-group{margin-top:16px}\n.cert-group h4{margin:0 0 8px;font-size:14px;color:var(--ny-body)}\n\n@container study (max-width:759px){\n .study-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}\n}\n@media(max-width:720px){\n :host{max-width:100%!important;padding:14px 12px 4px!important}\n .study-info-card{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 16px;gap:12px 14px}\n .info-item b{font-size:14px;overflow-wrap:anywhere}\n .study-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n .primary-sum,.sum-card:last-child{grid-column:1/-1}\n .sum-card{padding:14px;border-radius:16px;gap:5px}\n .sum-card>b{font-size:22px}\n .sum-numbers b{font-size:28px}\n .study-tabs-row{gap:10px}\n :is(.study-tabs-row,.study-filter-bar) .seg{max-width:100%;overflow-x:auto}\n :is(.study-tabs-row,.study-filter-bar) .seg button{padding:8px 12px;font-size:13px;white-space:nowrap}\n .tab-actions{display:flex;gap:8px}\n .study-panel{padding:14px 12px;border-radius:18px}\n .study-legend{gap:10px 14px}\n .study-legend .hint{margin-left:0;width:100%;line-height:1.5}\n .node-row{gap:8px;padding:12px}\n .node-info{flex:1 1 calc(100% - 42px);container-type:inline-size}\n .node-title strong{font-size:15px;overflow-wrap:anywhere}\n .node-credits{gap:6px;font-size:12px}\n .more-btn{margin-left:42px;max-width:calc(100% - 42px);white-space:normal;text-align:left;line-height:1.4}\n .node-course-panel{padding:0 8px 10px}\n .study-tree-nodes.is-nested{margin-left:6px;padding-left:8px}\n .study-filter-bar{gap:8px}\n .study-filter-bar .seg{width:100%;overflow-x:auto}\n .study-filter-bar .seg button{flex:1;padding:6px 8px!important}\n .study-filter-bar select{flex:1 1 calc(50% - 4px);min-width:0;max-width:100%;padding:7px 8px}\n .study-filter-bar input{flex:1 1 100%;max-width:100%;min-width:0}\n .study-filter-bar .count{margin-left:0}\n}\n@media(max-width:720px){\n .sum-card>span{line-height:1.35}\n .study-summary-grid{grid-auto-flow:row}\n}\n\n.tab-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n.tab-actions .m-button{background:var(--ny-surface);color:var(--ny-text);border-radius:14px}\nspan.status-badge{cursor:default}\n.status-badge.tone-plain{background:var(--ny-control);color:var(--ny-sub)}\n.big-progress.tone-ok i,.study-node-box.tone-ok>.node-row :is(.progress-track i,.leaf-dot){background:var(--ny-success)}\n.study-node-box.tone-ok>.node-row .xf-state{background:var(--ny-success-bg);color:var(--ny-success)}\n.study-node-box.tone-warn>.node-row :is(.progress-track i,.leaf-dot){background:var(--ny-warning)}\n.study-tree-nodes.is-nested{margin-right:10px;margin-bottom:10px}\n.study-filter-bar .seg{flex-wrap:wrap}\n.study-table td.mod-path{min-width:155px;overflow-wrap:anywhere}\n.study-chart{overflow:hidden}\n@media(max-width:720px){\n .study-tree-nodes.is-nested{margin:0 3px 6px;padding-left:5px}\n .node-row{align-items:flex-start;flex-wrap:wrap}\n .sum-card:last-child{display:grid;grid-template-columns:1fr auto;align-items:center}\n .sum-card:last-child b{grid-column:2;grid-row:1/3}\n .sum-card:last-child span{grid-column:1}\n .study-filter-bar .seg button{white-space:nowrap}\n}\n@container(max-width:174px){\n .node-credits{flex-wrap:wrap}\n .node-credits em{width:100%}\n .progress-track{flex-basis:30px}\n}\n.study-workspace .page-heading{margin:0}\n.study-workspace .page-heading h1{display:flex;gap:10px;font-weight:650}\n.study-workspace .page-heading h1 svg{color:var(--ny-blue);flex:none}\n';
     }
   });
 
@@ -28200,6 +28421,19 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     }
     return rows;
   }
+  function relationLabel(value2) {
+    if (value2 === "并且") return "子模块均须达标";
+    const match = value2.match(/^或者(\d*)$/);
+    if (match) return `至少 ${match[1] || 1} 个子模块达标`;
+    return value2;
+  }
+  function courseProgress(link, courses) {
+    const text4 = clean7(link?.textContent);
+    const total = clean7(link?.querySelector("[name=zms]")?.textContent) || text4.match(/共\s*[（(]?\s*(\d+)/)?.[1];
+    const passed = clean7(link?.querySelector("[name=yxmc],[name=tgms]")?.textContent) || text4.match(/通过\s*[（(]?\s*(\d+)/)?.[1];
+    const done = courses.filter((c) => c.status.tone === "done").length;
+    return `已修 ${/^\d+$/.test(passed) ? passed : done}/${/^\d+$/.test(total) ? total : courses.length}`;
+  }
   function readLi(li) {
     const titleDiv = directChildren(li).find((c) => c.classList?.contains("title")) || li.querySelector(":scope > .title") || li;
     const p2 = directChildren(titleDiv).find((c) => c.tagName === "P") || titleDiv.querySelector("p.title1") || titleDiv;
@@ -28214,13 +28448,11 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     const [heading3, ...requirements] = clean7(pClone.textContent).split(/(?=要求门次|要求学时|最低门数)/);
     let label3 = heading3.split(/要求学分/)[0].trim();
     if (!label3) label3 = clean7(titleDiv.getAttribute("data-content")) || clean7(p2.textContent).split(/要求学分/)[0].trim() || "培养节点";
-    const attrRel = clean7(li.getAttribute("xfyqzjdgx") || li.getAttribute("并且") || "");
-    const relText = [...p2.querySelectorAll("span.zt1,span")].map((s) => clean7(s.textContent)).find((t) => /^并且$|或者/.test(t)) || "";
-    const relMap = { "0": "或者", "1": "并且", "2": "或者2", "3": "或者3", "4": "或者4" };
-    const rel = relText || relMap[attrRel] || "";
+    const attrRel = li.getAttribute("xfyqzjdgx");
+    const relText = clean7(p2.querySelector(".zt1")?.textContent);
+    const rel = relText || { "0": "或者", "1": "并且", "2": "或者2", "3": "或者3", "4": "或者4" }[attrRel] || "";
     const xfzt = [...titleDiv.querySelectorAll("i,span,[title]")].map((el) => clean7(el.title || el.dataset.originalTitle)).find((t) => /学分|学时|节点/.test(t) && /已满|未满|超出|未过/.test(t)) || "";
     const moreA = titleDiv.querySelector("a.more") || li.querySelector(":scope > div a.more");
-    const moreText = clean7(moreA?.textContent || "");
     const moreCon = directChildren(li).find((c) => c.classList?.contains("more_con")) || li.querySelector(":scope > .more_con");
     const courseRows = moreCon ? [...moreCon.querySelectorAll("tbody tr")].map(readCourseRow).filter(Boolean) : [];
     const id2 = titleDiv.getAttribute("xfyqjd_id") || li.getAttribute("xfyqjd_id") || li.id.replace(/^li/, "") || label3;
@@ -28228,8 +28460,9 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     const extraRows = kind === "examCert" || kind === "cert" ? readKvRows(moreCon) : [];
     const subUl = directChildren(li).find((c) => c.tagName === "UL");
     const children = subUl ? directChildren(subUl, "LI").map(readLi).filter(Boolean) : [];
+    const moreLabel = extraRows.length ? `${extraRows.length} 项记录` : courseProgress(moreA, courseRows);
     const isSpecial = !!kind;
-    const tone = isSpecial ? "plain" : /未满|未过/.test(xfzt) ? "warn" : /超出/.test(xfzt) ? "extra" : /已满/.test(xfzt) || req > 0 && got >= req ? "ok" : got > 0 || courseRows.length ? "part" : "plain";
+    const tone = isSpecial ? "plain" : /未满|未过/.test(xfzt) ? "warn" : /已满|超出/.test(xfzt) || req > 0 && got >= req ? "ok" : got > 0 || courseRows.length ? "part" : "plain";
     return {
       id: id2,
       label: label3,
@@ -28240,7 +28473,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       xfzt,
       tone,
       rel,
-      moreText,
+      moreLabel,
       requirements: requirements.join(" · "),
       replacement: titleDiv.querySelector('[onclick*="showKctdxx"]'),
       courses: courseRows,
@@ -28306,8 +28539,9 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     const mount2 = document.createElement("div");
     mount2.className = "desktop app study-page";
     shadow.append(style, mount2);
+    const heading3 = specialHeading(host, "score");
     const student = shallowRef(readStudentInfo()), tree = shallowRef([]);
-    const tab = ref("tree"), original = ref(false), openNodes = ref(/* @__PURE__ */ new Set()), openCourses = ref(/* @__PURE__ */ new Set());
+    const tab = ref("tree"), openNodes = ref(/* @__PURE__ */ new Set()), openCourses = ref(/* @__PURE__ */ new Set());
     const statusFilter = ref("all"), typeFilter = ref("全部"), yearFilter = ref("全部"), termFilter = ref("全部"), keyword = ref("");
     const records = computed2(() => flattenTree(tree.value));
     const listCourses = computed2(() => records.value.courses);
@@ -28328,20 +28562,6 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       timer = setTimeout(sync, 80);
     });
     observer2.observe(document.querySelector("#bodyContainer"), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "yxxf", "yqzdxf", "xdzt"] });
-    function switchTab(next) {
-      if (next === "tree" && !document.querySelector("ul.treeview")) document.querySelector("#treeParticulars a")?.click();
-      original.value = false;
-      delete document.documentElement.dataset.nyShowGrid;
-      tab.value = next;
-      sync();
-    }
-    __name(switchTab, "switchTab");
-    function showOriginal() {
-      if (original.value) return switchTab("tree");
-      original.value = true;
-      document.documentElement.dataset.nyShowGrid = "1";
-    }
-    __name(showOriginal, "showOriginal");
     let chart = null;
     function disposeChart() {
       chartSize.disconnect();
@@ -28425,26 +28645,41 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
         const coursesOpen = openCourses.value.has(node.id);
         const pct = node.req > 0 ? Math.min(100, Math.round(node.got / node.req * 100)) : 0;
         const canExpandCourses = node.courses.length > 0 || node.extraRows.length > 0;
-        const moreLabel = node.moreText && /\d/.test(node.moreText) ? node.moreText.replace(/\s+/g, " ") : node.extraRows.length ? `${node.extraRows.length} 项记录` : `${node.courses.length} 门课程`;
+        const description = relationLabel(node.rel);
+        const ratio = `${node.got}/${node.req}`;
         return h("div", { class: ["study-node-box", `tone-${node.tone}`, { "is-special": !!node.kind }], key: node.id }, [
           h("div", { class: "node-row" }, [
-            node.hasChildren ? h("button", { type: "button", class: "caret", "aria-expanded": expanded, "aria-label": (expanded ? "收起 " : "展开 ") + node.label, onClick: /* @__PURE__ */ __name(() => toggleNode(node.id), "onClick") }, expanded ? "▾" : "▸") : h("span", { class: "leaf-dot" }),
+            node.hasChildren ? h(Ue, {
+              class: "study-toggle",
+              "aria-expanded": expanded,
+              "aria-label": (expanded ? "收起 " : "展开 ") + node.label,
+              onClick: /* @__PURE__ */ __name(() => toggleNode(node.id), "onClick")
+            }, () => h(rt, { "aria-hidden": "true" })) : h("span", { class: "leaf-dot" }),
             h("div", { class: "node-info" }, [
               h("div", { class: "node-title" }, [
                 h("strong", node.label),
-                node.rel ? h("span", { class: "relation" }, node.rel) : null,
-                node.xfzt ? h("span", { class: "xf-state" }, node.xfzt) : null,
+                node.hasChildren && description ? h("span", { class: "relation", title: `${node.rel} · ${description}` }, description) : null,
+                node.xfzt && !/^学分(已满|超出|未满)$/.test(node.xfzt) ? h("span", { class: "xf-state" }, node.xfzt) : null,
                 node.replacement ? h("button", { class: "code-link", type: "button", onClick: /* @__PURE__ */ __name(() => node.replacement.click(), "onClick") }, node.replacement.title || "查看替代信息") : null
               ]),
               node.requirements ? h("small", { class: "node-note" }, node.requirements) : null,
               node.hasCredits ? h("div", { class: "node-credits" }, [
-                h("span", `要求 ${node.req}`),
-                h("b", `已获 ${node.got}`),
-                node.missing > 0 ? h("em", `还差 ${node.missing}`) : node.got > node.req ? h("small", `超出 ${round1(node.got - node.req)}`) : node.req > 0 ? h("small", "学分达标") : null,
-                h("div", { class: "progress-track" }, h("i", { style: { width: pct + "%" } }))
+                node.missing > 0 ? h("em", `还差 ${node.missing} 学分`) : null,
+                node.req > 0 ? h(
+                  "div",
+                  {
+                    class: "progress-track",
+                    role: "progressbar",
+                    "aria-label": `${node.label}学分进度`,
+                    "aria-valuenow": pct,
+                    "aria-valuetext": `已获 ${node.got} 学分，要求 ${node.req} 学分`
+                  },
+                  h("i", { style: { width: pct + "%" } })
+                ) : null,
+                h("b", { title: "已获学分 / 要求学分" }, ratio)
               ]) : node.kind === "other" ? h("small", { class: "node-note" }, "培养方案外修读或认定的课程") : node.kind === "examCert" ? h("small", { class: "node-note" }, "外语、计算机等等级考试成绩") : node.kind === "cert" ? h("small", { class: "node-note" }, "职业资格证书获取情况") : h("small", { class: "node-note" }, node.hasChildren ? "包含多个培养子模块" : "培养环节")
             ]),
-            canExpandCourses ? h("button", { type: "button", class: "more-btn", "aria-expanded": coursesOpen, onClick: /* @__PURE__ */ __name(() => toggleCourses(node), "onClick") }, moreLabel) : null
+            canExpandCourses ? h("button", { type: "button", class: "more-btn", "aria-expanded": coursesOpen, onClick: /* @__PURE__ */ __name(() => toggleCourses(node), "onClick") }, node.moreLabel) : null
           ]),
           coursesOpen && canExpandCourses ? h("div", { class: "node-course-panel" }, node.extraRows.length ? recordTable(node.extraRows) : courseTable(node.courses)) : null,
           expanded && node.hasChildren ? renderNodes(node.children, depth + 1) : null
@@ -28489,25 +28724,18 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
           const s = summary.value;
           const pct = s.req ? Math.min(100, Math.round(s.got / s.req * 100)) : 0;
           const infoItems = ["学号", "姓名", "年级", "学院", "专业", "班级"].filter((k) => student.value[k]).map((k) => [k, student.value[k]]);
-          const planTitle = tree.value.find((n) => !n.kind && n.hasChildren)?.label || "";
           return h("div", { class: "study-workspace" }, [
-            h("div", { class: "study-head" }, [
-              h("div", { class: "study-title" }, [
-                h("h1", [icon("score", 24), "学生学业情况"]),
-                h("div", { class: "tab-actions" }, [window === window.top ? h("a", { href: homepage }, "教务首页") : null, h(Y, { onClick: showOriginal }, () => original.value ? "返回学业视图" : "查看原页面")])
-              ]),
-              h("p", planTitle || `${student.value["专业"] || ""}${student.value["年级"] ? ` · ${student.value["年级"]} 级` : ""}`)
-            ]),
-            original.value ? null : !tree.value.length ? h("p", { class: "study-empty" }, document.querySelector("#isHaveJxzxjh")?.value === "false" ? "暂无培养方案" : "等待学校加载培养方案，可点击「查看原页面」检查加载情况。") : [
+            heading3(),
+            !tree.value.length ? h("p", { class: "study-empty" }, document.querySelector("#isHaveJxzxjh")?.value === "false" ? "暂无培养方案" : "正在加载培养方案…") : [
               infoItems.length ? h("div", { class: "study-info-card" }, infoItems.map(([k, v]) => h("div", { class: "info-item", key: k }, [h("small", k), h("b", v)]))) : null,
               h("div", { class: "study-summary-grid" }, [
                 h("div", { class: "sum-card primary-sum" }, [
                   h("small", s.req ? "培养方案学分进度" : "培养方案获得学分"),
                   h("div", { class: "sum-numbers" }, [h("b", String(s.got)), h("span", s.req ? `/ ${s.req} 学分` : "学分")]),
-                  s.req ? h("div", { class: "big-progress" }, h("i", { style: { width: pct + "%" } })) : null,
+                  s.req ? h("div", { class: ["big-progress", { "tone-ok": s.got >= s.req }] }, h("i", { style: { width: pct + "%" } })) : null,
                   h("div", { class: "sum-foot" }, s.req ? [
                     h("span", `总学分进度 ${pct}%`),
-                    h("em", s.missing > 0 ? `未获得 ${s.missing} 学分` : "总量已达要求")
+                    s.missing > 0 ? h("em", `还差 ${s.missing} 学分`) : null
                   ] : [h("span", "来自培养树节点汇总")])
                 ]),
                 h("div", { class: "sum-card" }, [h("small", "已通过课程"), h("b", { class: "num-ok" }, s.done + " 门"), h("span", `共 ${s.total} 门课程${s.extra ? `，含 ${s.extra} 门替代或不审核课程` : ""}`)]),
@@ -28516,8 +28744,8 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
               ]),
               h("div", { class: "study-tabs-row" }, [
                 h("div", { class: "seg" }, [
-                  h("button", { type: "button", "aria-pressed": tab.value === "tree", onClick: /* @__PURE__ */ __name(() => switchTab("tree"), "onClick") }, "培养方案树"),
-                  h("button", { type: "button", "aria-pressed": tab.value === "table", onClick: /* @__PURE__ */ __name(() => switchTab("table"), "onClick") }, `课程明细${listCourses.value.length ? ` (${listCourses.value.length})` : ""}`)
+                  h("button", { type: "button", "aria-pressed": tab.value === "tree", onClick: /* @__PURE__ */ __name(() => tab.value = "tree", "onClick") }, "培养方案树"),
+                  h("button", { type: "button", "aria-pressed": tab.value === "table", onClick: /* @__PURE__ */ __name(() => tab.value = "table", "onClick") }, `课程明细${listCourses.value.length ? ` (${listCourses.value.length})` : ""}`)
                 ]),
                 tab.value === "tree" ? h("div", { class: "tab-actions" }, [
                   h(Y, { onClick: /* @__PURE__ */ __name(() => setAll(true), "onClick") }, () => "全部展开"),
@@ -28526,12 +28754,10 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
               ]),
               tab.value === "tree" ? h("div", { class: "study-panel" }, [
                 h("div", { class: "study-legend" }, [
-                  h("span", [h("i", { class: "dot ok" }), "学分已满 / 已修"]),
-                  h("span", [h("i", { class: "dot part" }), "部分完成 / 在修"]),
-                  h("span", [h("i", { class: "dot warn" }), "学分未满 / 未过"]),
+                  ...["学分已满 / 已修", "部分完成 / 在修", "学分未满 / 未过"].map((label3, index) => h("span", { key: label3 }, [h("i", { class: "legend-dot", "aria-hidden": "true", style: { background: ["var(--ny-success)", "var(--ny-blue)", "var(--ny-warning)"][index] } }), label3])),
                   h("span", { class: "hint" }, "点击课程号查看课程详情，点击状态查看修读记录")
                 ]),
-                tree.value.length ? h("div", { class: "study-tree" }, renderNodes(tree.value)) : h("p", { class: "study-empty" }, "正在加载培养方案树…")
+                h("div", { class: "study-tree" }, renderNodes(tree.value))
               ]) : h("div", { class: "study-list-view" }, [
                 win().echarts?.init && modules.value.length ? h("div", { class: "study-chart-card" }, [h("h3", "各培养模块学分对比"), h("div", { class: "study-chart", style: { height: Math.max(240, modules.value.length * 56 + 56) + "px" }, onVnodeMounted: renderChart, onVnodeBeforeUnmount: disposeChart })]) : null,
                 h("div", { class: "study-panel" }, [
@@ -28572,8 +28798,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       init_business();
       init_panel();
       init_study_view();
-      init_panel2();
-      init_site();
+      init_special_heading();
       clean7 = /* @__PURE__ */ __name((value2) => String(value2 == null ? "" : value2).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim(), "clean");
       num = /* @__PURE__ */ __name((value2) => {
         const m = String(value2 ?? "").match(/-?\d+(?:\.\d+)?/);
@@ -28601,6 +28826,8 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       __name(readCourseRow, "readCourseRow");
       __name(directChildren, "directChildren");
       __name(readKvRows, "readKvRows");
+      __name(relationLabel, "relationLabel");
+      __name(courseProgress, "courseProgress");
       __name(readLi, "readLi");
       __name(readTree, "readTree");
       __name(flattenTree, "flattenTree");
@@ -32800,153 +33027,8 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
   // src/pages.css
   var pages_default = '@media print {#njupt-miuix{display:none!important}}\n@media screen{\nhtml[data-nymx=on][data-nyhome=desk],html[data-nymx=on][data-nyhome=desk] body{height:auto!important;min-height:100%;overflow:auto!important;margin:0!important;padding:0!important;background:var(--ny-bg)!important}\nhtml[data-nymx=on][data-nyhome=desk] body>:not(#njupt-miuix,.modal,.modal-backdrop,.bootstrap-dialog,.ui-dialog,.ui-widget-overlay,.layui-layer,.layui-layer-shade,.bootbox,.alert,.toast,[role=dialog],[role=alert],dialog,.sweet-alert,.sweet-overlay,.swal2-container,.swal-overlay,.jconfirm,[role=alertdialog],[data-ny-live]){display:none!important}\nhtml[data-nymx=on][data-nyhome=desk] body.modal-open{overflow:hidden!important}\nhtml[data-nymx=on][data-nybiz] body{background:var(--ny-bg)!important;color:var(--ny-text)}\nhtml[data-nymx=on][data-nytop] body{padding:0 clamp(12px,3.2vw,64px) 34px!important;margin:0!important;height:auto!important;overflow:auto!important;min-height:100vh}\nhtml[data-nymx=on][data-nytop] body.modal-open{overflow:hidden!important}\nhtml[data-nymx=on][data-nybiz] body>:is(.container,.container-fluid,.body_main,.main-content,.body_main_content,form:not(.modal)){max-width:none;margin-inline:0}\nhtml[data-nymx=on][data-nybiz] :is(.searchbox,.searchBox,.sl_mod,.query,.form-horizontal,.tab-content,.table-responsive,.ui-jqgrid,.panel,.toolbox,.bootbox-body,.formbox,.panel-body,.well,.table:not(.ui-jqgrid-btable)){background-color:var(--ny-surface);border-color:var(--ny-line);border-radius:17px;box-shadow:none}\nhtml[data-nymx=on][data-nybiz] :is(.searchbox,.searchBox,.sl_mod,.query,.well,form.form-horizontal:not(.modal *,.ui-jqgrid *)){padding:16px 20px;margin-bottom:16px}\nhtml[data-nymx=on][data-nybiz] :is(.form-group,.form-inline) :is(select,input:not([type=checkbox],[type=radio],[type=submit],[type=button]),textarea):not(.has-error *,.error,[readonly],[disabled]){background-color:var(--ny-control);border-radius:11px;border:1px solid var(--ny-line);color:var(--ny-text)}\nhtml[data-nymx=on][data-nybiz] :is(.form-control,.btn,.input-group-addon,.chosen-single){font-size:14px}\nhtml[data-nymx=on][data-nybiz] .control-label{font-weight:500;color:var(--ny-body)}\nhtml[data-nymx=on][data-nybiz] .btn-primary{font-weight:500}\nhtml[data-nymx=on][data-nybiz] .nav-tabs{border:0;margin:10px 0;background:var(--ny-control);padding:4px;border-radius:15px}\nhtml[data-nymx=on][data-nybiz] .nav-tabs>li>a{border:0!important;border-radius:12px!important;color:var(--ny-body)}\nhtml[data-nymx=on][data-nybiz] .nav-tabs>li.active>a{background:var(--ny-surface)!important;color:var(--ny-blue)!important}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid .ui-jqgrid-hdiv{border-radius:15px 15px 0 0}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid .ui-jqgrid-pager{border-radius:0 0 15px 15px}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid-btable tr.jqgrow:not(.ui-state-highlight,.ui-state-hover):nth-child(even){background-color:var(--ny-subtle)}\nhtml[data-nymx=on][data-nybiz] :is(.ui-jqgrid tr.jqgrow,.table>tbody>tr)>td{font-size:14px}\nhtml[data-nymx=on][data-nybiz=week] :is(.timetable1,.timetable,#kbtable,.kbtable){border-collapse:separate;border-spacing:3px;background:transparent;border:0!important}\nhtml[data-nymx=on][data-nybiz=week] :is(.timetable1,.timetable,#kbtable,.kbtable) :is(td,th){border:0!important;background-color:var(--ny-surface);border-radius:12px;vertical-align:middle;padding:7px}\nhtml[data-nymx=on][data-nybiz=week] :is(.kbcontent,.kbcontent1){padding:10px;background:var(--ny-tint);color:var(--ny-body);line-height:1.65;border-radius:12px;text-align:left}\nhtml[data-nymx=on][data-nybiz=week] td:nth-child(3n) .kbcontent{background:var(--ny-success-bg);color:var(--ny-success)}\nhtml[data-nymx=on][data-nybiz=week] td:nth-child(3n+1) .kbcontent{background:var(--ny-purple-bg);color:var(--ny-purple)}\nhtml[data-nymx=on][data-nybiz=week] [data-ny-day]{box-shadow:inset 0 0 0 2px #3084ff}\nhtml[data-nymx=on][data-nybiz=evaluate] :is(.question,.pjzb,.pj-item,.pjzb-item,.panel){background:var(--ny-surface);border-radius:17px;box-shadow:0 3px 12px #24497607;margin-bottom:12px}\nhtml[data-nymx=on][data-nybiz=evaluate] label:has(input[type=radio]){padding:9px 13px 9px 26px;border-radius:13px;background:var(--ny-control);cursor:pointer;margin:4px}\nhtml[data-nymx=on][data-nybiz=evaluate] label:has(input:checked){background:var(--ny-tint);color:var(--ny-blue)}\nhtml[data-nymx=on]:is([data-nybiz=profile],[data-nybiz=request]) .form-group{padding-block:5px}\nhtml[data-nymx=on]:is([data-nybiz=profile],[data-nybiz=request]) .form-group:focus-within{background:var(--ny-hover);border-radius:12px}\nhtml[data-nymx=on]:is([data-nybiz=course],[data-nybiz=books],[data-nybiz=request]) :is(.course-item,.list-group-item,.outer_xkxx,.tjxk_list,.panel-heading,.xk-list,.kcmc){border-radius:15px;border-color:var(--ny-line)}\nhtml[data-nymx=on]:is([data-nybiz=course],[data-nybiz=books],[data-nybiz=request]) :is(.list-group-item,.course-item,.table tr,.jqgrow):hover{box-shadow:inset 4px 0 0 #377ff8}\nhtml[data-nymx=on] [data-ny-replaced]{display:none!important}\nhtml[data-nymx=on][data-nybiz] :is([data-ny-hit],[data-ny-hit]>td){background:var(--ny-warning-bg)!important}\nhtml[data-nymx=on][data-nybiz] .ny-jump{outline:3px solid #3981f7!important;outline-offset:-3px}\n@media(max-width:700px){html[data-nymx=on][data-nybiz] :is(.sl_mod,.searchbox,.query,form.form-horizontal){padding:10px!important}html[data-nymx=on][data-nybiz] .form-group{margin-inline:0}html[data-nymx=on][data-nybiz=week] .kbcontent{min-width:105px}}\n}\n@media screen {\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid:has([data-ny-replaced]){height:auto!important}\nhtml[data-nymx=on][data-nybiz] :is(.ui-jqgrid tr.jqgrow,.table>tbody>tr)>td[style*="height: 0"]{font-size:0}\nhtml[data-nymx=on][data-nyhome=desk] body>.modal-backdrop{z-index:1040}\n}\n@media screen {\nhtml[data-nymx=on][data-nybiz=course] .right_table_head{background:var(--ny-tint)!important;color:var(--ny-body);border-radius:14px 14px 0 0;border-color:var(--ny-line)!important}\nhtml[data-nymx=on][data-nybiz=course] .right_table_head :is(th,td){background-color:transparent!important;border-color:var(--ny-line)!important;color:var(--ny-body)!important;font-weight:550}\nhtml[data-nymx=on][data-nybiz=course] :is(.right_table_body,.right_table,.left_table,.right_table_head+div){border-color:var(--ny-line)!important;background:var(--ny-surface);border-radius:0 0 14px 14px}\nhtml[data-nymx=on][data-nybiz=course] :is(.right_table_body,.right_table,.left_table,.right_table_head+div) tr:hover{background-color:var(--ny-hover)}\n}\n@media screen{\nhtml[data-nymx=on] #njupt-miuix{display:block!important;visibility:visible!important;width:100%;height:auto;float:none;position:relative}\nhtml[data-nymx=on][data-nyhome=desk] body>div:has(.modal.in,.modal.show,.ui-dialog,[role=dialog][aria-modal=true]){display:block!important}\nhtml[data-nymx=on]:is([data-nybiz=plan],[data-nybiz=room],[data-nybiz=query]) :is(.table-striped,.table-bordered,.table-hover) tr:hover>td{box-shadow:inset 0 -2px #3384fc44}\nhtml[data-nymx=on]:is([data-nybiz=plan],[data-nybiz=room]) :is(.panel-group,.treeview,.ztree){border-radius:17px;padding:14px;background:var(--ny-surface)}\n}\n@media screen {\nhtml[data-nymx=on][data-nyhome=desk],html[data-nymx=on][data-nyhome=desk] body{height:100%!important;overflow:hidden!important;min-width:0!important}\nhtml[data-nymx=on][data-nyhome=desk] #njupt-miuix{position:fixed!important;inset:0!important;z-index:5!important;overflow:hidden!important}\nhtml[data-nymx=on][data-nyhome=desk] body>div:has(iframe.tab_iframe, .tab-pane.active iframe){display:block!important;position:fixed!important;inset:0!important;z-index:30!important;background:var(--ny-bg)!important}\nhtml[data-nymx=on][data-nyhome=desk] body>iframe.tab_iframe{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:30!important}\n}\n@media screen {\nhtml[data-nybiz=week][data-nymx=on]:not(.modal-open),html[data-nybiz=week][data-nymx=on] body:not(.modal-open){\n height:auto!important;max-height:none!important;overscroll-behavior-y:auto!important;overflow-y:visible!important\n}\nhtml[data-nybiz=week][data-nymx=on] :is(.table-responsive,.tab-pane,.tab-content,.panel,.panel-body,.container-fluid,.ny-table-frame,.sl_mod:not(.modal),.body_main,.main-content):has(.ny-output:not([hidden])){\n height:auto!important;max-height:none!important;overflow-y:visible!important;overscroll-behavior-y:auto!important\n}\n}\n@media screen{html[data-nybiz=week] body [data-ny-print-old]{display:none!important}}\n@media screen{\nhtml[data-nybiz=week] body [data-ny-mode-switch]{display:none!important}\nhtml[data-nybiz=week] body .btn-group:has(>[data-ny-mode-switch]):not(:has(>:not([data-ny-mode-switch]))){display:none!important}\n}\n/* The personal profile uses a fixed 600px PDF frame. Leave the viewer,\n   zoom, print and download actions intact and give it a viewport of its own. */\n@media screen{\n html[data-ny-shell][data-nymx=on] body #content_xsxxgl_pyfaxx,\n html[data-ny-shell][data-nymx=on] body .tab-content:has(>#content_xsxxgl_pyfaxx.active){\n   height:auto!important;max-height:none!important;min-width:0!important;overflow:visible!important\n }\n html[data-ny-shell][data-nymx=on] body :is(#pyfaFrame,#content_xsxxgl_pyfaxx>iframe,#content_xsxxgl_pyfaxx>embed,#content_xsxxgl_pyfaxx>object){\n   display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;\n   height:calc(100vh - 48px)!important;height:calc(100dvh - 48px - env(safe-area-inset-bottom, 0px))!important;\n   max-height:none!important;box-sizing:border-box!important;border:0!important;border-radius:15px\n }\n}\n@media screen {\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #fzymnrxx{height:auto!important;min-height:0!important;max-width:100%!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body .sccon[data-ny-replaced]{display:none!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #dx-block:has(#zs){position:relative;z-index:4;margin:0 0 12px!important;padding:10px 16px!important;background:var(--ny-surface)!important;border-radius:18px!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zcview #zsli{align-items:center;gap:12px;box-sizing:border-box;max-width:100%}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zsli :is(.zs,.chosen-container){min-width:0!important;max-width:100%!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zsli .chosen-drop{border:1px solid var(--ny-line)!important;border-radius:15px!important;overflow:hidden;padding:6px;box-shadow:0 10px 30px #192d5015}\n html[data-ny-shell][data-nybiz=week] body #zsli .chosen-results li{line-height:1.5;padding:7px 12px;border-radius:10px}\n html[data-ny-shell][data-nybiz=week] body #zsli .chosen-results li.highlighted{background:var(--ny-tint);color:var(--ny-blue)}\n}\n';
 
-  // src/menu.js
-  var menuRoots = "nav,.navbar-nav,.navbar-collapse,#cdNav,#ul_cd,.nav-list,.nav_ul,.nav,.navbar,.menu-list,.top-menu,#menu,.menu,.mainnav,.main-nav,[role=menubar],[role=navigation],header [role=menu]";
-  var triggers = "a,button,[role=menuitem],[onclick],[data-url],[data-href],[data-gnmkdm],[data-mkid],li,dd";
-  var sections = ".dropdown-menu,[role=menu],.sub-menu,.submenu,.subnav,.nav-sub,.nav-child,.nav-second-level,.nav-menu,ul,ol,dl";
-  var bars = menuRoots;
-  var compact = /* @__PURE__ */ __name((s) => (s || "").replace(/\s+/g, " ").trim(), "compact");
-  function name(el) {
-    if (!el) return "";
-    const direct = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("");
-    const raw = el.querySelector(sections) ? direct : el.textContent;
-    return compact(raw) || compact(el.getAttribute("aria-label") || el.title || el.querySelector("img")?.alt);
-  }
-  __name(name, "name");
-  function findGroups() {
-    const groups = /* @__PURE__ */ new Map();
-    function add(group, box) {
-      group = compact(group).replace(/[▾▼⌄]$/, "").trim();
-      if (!box || !group || group.length > 42 || /退出|个人中心|注销|账号|账户|用户设置|切换角色/.test(group)) return;
-      if (!groups.has(box)) groups.set(box, group);
-    }
-    __name(add, "add");
-    for (const box of document.querySelectorAll(".dropdown-menu," + bars.split(",").map((s) => s + " li > :is(" + sections + ")").join(","))) {
-      if (box.parentElement.closest(".dropdown-menu,[role=menu],.navbar-right,.user-info,.user-menu,.navbar-user,.profile,.account")) continue;
-      const owner = box.parentElement;
-      const toggle = owner.querySelector(":scope > .dropdown-toggle,:scope > a,:scope > button,:scope > span") || box.previousElementSibling;
-      if (!toggle || box.contains(toggle) || !owner.closest(bars) && !toggle.matches(".dropdown-toggle,[aria-controls]")) continue;
-      if ([...groups.keys()].some((p2) => p2.contains(box))) continue;
-      add(name(toggle), box);
-    }
-    for (const toggle of document.querySelectorAll("a,button,dt,span,[aria-controls],.dropdown-toggle")) {
-      const title = name(toggle).replace(/\s/g, "");
-      if (!title || !toggle.matches("[aria-controls],.dropdown-toggle,[aria-haspopup=true]") && !toggle.closest(bars)) continue;
-      let holder = toggle;
-      let box = document.getElementById(toggle.getAttribute("aria-controls") || "");
-      for (let i = 0; !box && holder && i < 3; i++, holder = holder.parentElement) {
-        const next = holder.nextElementSibling;
-        if (next && (next.matches(sections) || next.matches("div,dd") && next.querySelector(triggers) && !next.querySelector(".dropdown-toggle"))) box = next;
-        if (holder.matches("li,.dropdown")) break;
-      }
-      if (box && ![...groups.keys()].some((b) => box.contains(b) || b.contains(box))) add(title, box);
-    }
-    return groups;
-  }
-  __name(findGroups, "findGroups");
-  function scan() {
-    const groups = findGroups(), items = [], counts = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Set();
-    for (const [box, group] of groups) {
-      const rows = [];
-      for (const node of box.querySelectorAll(triggers)) {
-        if (blocked(node, box) || node.matches(".dropdown-toggle,[aria-haspopup=true]")) continue;
-        if (node.matches("li,dd") && node.querySelector(triggers + ",[data-route],[data-path],[data-action],[role=link]")) continue;
-        if (node.matches("li,dd") && node.style.display === "none") continue;
-        if (node.closest("li[hidden],li.disabled") || node.closest("li")?.style.display === "none") continue;
-        if (node.querySelector(sections) || node.nextElementSibling?.matches(sections)) continue;
-        if (node.matches("[onclick],[data-url],[data-href],[data-gnmkdm],[data-mkid]") && !node.matches("a,button") && node.querySelector("a,button")) continue;
-        if (node.parentElement.closest("a,button,[role=menuitem]:not(li)") && box.contains(node.parentElement.closest("a,button,[role=menuitem]:not(li)"))) continue;
-        const title = name(node);
-        if (!title || /^(退出|安全退出|注销|切换角色|修改密码|返回首页|退出登录)$/.test(title)) continue;
-        if (rows.some((r) => node.contains(r.node) || r.node.contains(node))) continue;
-        let trail = [];
-        for (let p2 = node.parentElement; p2 && p2 !== box; p2 = p2.parentElement) {
-          if (p2.matches(sections) && p2.previousElementSibling) trail.unshift(name(p2.previousElementSibling));
-        }
-        const path = [group, ...trail.filter(Boolean)].join(" / ");
-        const id2 = JSON.stringify([path, title]);
-        const i = rows.filter((r) => r.id === id2).length;
-        rows.push({ title, node, group, path, id: id2, key: id2 + "#" + i });
-      }
-      const signature = JSON.stringify([group, rows.map((r) => [r.key, r.node.getAttribute("href"), r.node.getAttribute("data-url"), r.node.getAttribute("data-gnmkdm"), r.node.getAttribute("onclick")])]);
-      for (const row of rows) seen.add(row.node);
-      if (!counts.has(signature)) {
-        counts.set(signature, rows.length);
-        items.push(...rows);
-      }
-    }
-    const nav = menuRoots;
-    const controls3 = "a,button,[role=menuitem],[data-url],[data-href],[data-gnmkdm],[data-mkid],[onclick]";
-    const missed = [], sources = new Set(document.querySelectorAll(nav));
-    const apps = ".index_wdyy,.index_wdyy_box,[data-nyapps],#wdyy";
-    for (const item of document.querySelectorAll(apps)) sources.add(item);
-    for (const title of document.querySelectorAll("h2,h3,h4,h5,.title,.panel-title,strong,b")) {
-      if (name(title) !== "我的应用") continue;
-      for (let p2 = title.parentElement; p2 && p2 !== document.body; p2 = p2.parentElement) {
-        if (p2.querySelector("nav,.navbar,form")) break;
-        if (p2.querySelectorAll(controls3).length >= 3) {
-          sources.add(p2);
-          break;
-        }
-      }
-    }
-    for (const source of sources) {
-      const personal = !source.matches(nav);
-      for (const node of source.querySelectorAll(controls3)) {
-        if (seen.has(node) || node.closest(".navbar-right,.user-menu,.account,.profile,.navbar-user,.user-info") || node.querySelector(controls3) || !source.contains(node)) continue;
-        const box = node.parentElement?.closest(sections);
-        if (blocked(node, box) || node.querySelector(sections) || node.nextElementSibling?.matches(sections) || node.matches("[aria-haspopup=true],.dropdown-toggle,[data-toggle=dropdown]")) continue;
-        const title = name(node);
-        if (!title || title.length > 95 || /^(首页|注销|登出|切换角色|退出.*|安全退出|个人中心|修改密码|帮助|返回首页|设置|更多|语言切换|English|中文)$/.test(title)) continue;
-        if (items.some((r) => r.node.contains(node) || node.contains(r.node))) continue;
-        if (personal && items.some((r) => r.title === title)) continue;
-        let chain = [];
-        for (let p2 = node.parentElement; p2 && p2 !== source; p2 = p2.parentElement) {
-          if (p2.matches(sections)) {
-            const t = name(p2.previousElementSibling);
-            if (t && t !== title && t.length < 36) chain.unshift(t);
-          }
-        }
-        const group = personal ? "我的应用" : chain[0] || "其他功能";
-        const path = chain.length ? chain.join(" / ") : group;
-        const id2 = JSON.stringify([path, title]);
-        const key4 = id2 + "#" + items.filter((r) => r.id === id2).length;
-        items.push({ title, node, group, path, id: id2, key: key4 });
-        seen.add(node);
-      }
-    }
-    const candidates = /* @__PURE__ */ new Set();
-    for (const root of [...sources, ...groups.keys()]) {
-      for (const el of root.querySelectorAll("a,button,[role=menuitem],[role=link],[tabindex],[onclick],[data-url],[data-href],[data-route],[data-path],[data-action],[data-gnmkdm],[data-menu-id],li,dd")) {
-        if (el.closest(".navbar-right,.account,.profile,.user-info,.user-menu,.navbar-user,.navbar-brand,.dropdown-header,.divider,.navbar-toggle,.caret,.brand,template,[inert]")) continue;
-        if (blocked(el, el.parentElement?.closest(sections)) || el.matches("[disabled],.disabled,[aria-disabled=true]")) continue;
-        if (el.matches(".dropdown-toggle,[aria-haspopup=true],[data-toggle=dropdown]") || el.querySelector(sections) || el.nextElementSibling?.matches(sections)) continue;
-        if (el.matches("li,dd") && el.querySelector("a,button,[role=menuitem],[role=link],[data-action],[data-route],[data-path]")) continue;
-        if (el.matches("li,dd") && !el.closest(".dropdown-menu,[role=menu]") && !el.matches("[onclick],[data-url]")) continue;
-        if (el.matches('[tabindex="-1"]') && !el.matches("a,button,[role=menuitem],[role=link],[onclick]")) continue;
-        if (seen.has(el) || [...seen].some((n) => n.contains(el) || el.contains(n))) continue;
-        const t = name(el);
-        if (/^(首页|主页|设置|帮助|更多|切换角色|退出.*|注销|安全退出|个人中心|修改密码|返回首页|语言切换|English|中文)$/.test(t)) continue;
-        if (t && items.some((r) => r.title === t) && !el.closest(".dropdown-menu")) continue;
-        if (!t && !el.matches("a[href],button,[role=menuitem],[data-url]")) continue;
-        candidates.add(t || "未命名菜单项");
-      }
-    }
-    missed.push(...candidates);
-    return { items, missed: [...new Set(missed)], boxes: [...groups.keys()], groups: [...new Set(items.map((x) => x.group))] };
-  }
-  __name(scan, "scan");
-  function blocked(n, box) {
-    if (n.closest(".navbar-brand,.navbar-toggle,#wdyy_szbtn")) return true;
-    if (n.closest("template,[inert],.disabled,[disabled],[aria-disabled=true],.divider,.dropdown-header")) return true;
-    for (let p2 = n; p2 && p2 !== box; p2 = p2.parentElement) {
-      if (p2.matches("[hidden],.hide,.hidden") || p2.style.display === "none") return true;
-    }
-    return false;
-  }
-  __name(blocked, "blocked");
-
   // src/main.js
+  init_menu();
   var read4 = /* @__PURE__ */ __name((k, d) => {
     try {
       return typeof GM_getValue === "function" ? GM_getValue(k, d) : d;
@@ -32974,12 +33056,14 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
     try {
       style.textContent += "\n" + require_special_page();
       page2.dataset.nybiz = kind;
+      if (topLevel) page2.setAttribute("data-ny-special-nav", "");
       if (kind === "exam") (init_exam_view2(), __toCommonJS(exam_view_exports)).mountExamView({ host });
       else (init_study_view2(), __toCommonJS(study_view_exports)).mountStudyView({ host });
       page2.setAttribute(`data-ny-${kind}-page`, "on");
       (init_dialogs2(), __toCommonJS(dialogs_exports)).installDialogs();
     } catch (err) {
       host.remove();
+      page2.removeAttribute("data-ny-special-nav");
       page2.removeAttribute(`data-ny-${kind}-page`);
       console.warn("[教务系统] 保留学校原页面", err);
     }
@@ -33008,7 +33092,7 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
   __name(styleLogin, "styleLogin");
   function start() {
     if (unrelatedVPN || !document.body || !/html/i.test(document.contentType)) return;
-    if (!topLevel && ["ny-week-source", "ny-gpa-source"].includes(window.name)) return;
+    if (!topLevel && ["ny-week-source", "ny-gpa-source", "ny-menu-source"].includes(window.name)) return;
     const path = sitePath(location);
     if (schoolSite && /^\/xtgl\/login_slogin\.html\/?$/i.test(path)) return styleLogin();
     if (/login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(path)) return;
