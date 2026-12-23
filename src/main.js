@@ -13,6 +13,29 @@ const save=(k,v)=>{try{if(typeof GM_setValue==='function')GM_setValue(k,v)}catch
 const topLevel=window.top===window
 const isHome=()=>/\/xtgl\/index_initMenu(?:\.(?:html?|jsp|do|action))?\/?$/i.test(sitePath(location)) ||
   /^(?:\/|\/xtgl\/index[^/]*|\/index[^/]*)$/i.test(sitePath(location)) && !!document.querySelector(menuRoots)
+function specialPage(path){
+  if(/^\/kwgl\/kscx_cxXsksxxIndex\.html\/?$/i.test(path)&&document.querySelector('#isXs')?.value!=='false'&&document.querySelector('#bodyContainer #tabGrid'))return 'exam'
+  if(/^\/xsxy\/xsxyqk_cxXsxyqkIndex2?\.html\/?$/i.test(path)&&document.querySelector('#bodyContainer :is(ul.treeview,#information)'))return 'study'
+}
+
+function mountSpecial(kind,page,style){
+  const host=document.createElement('div')
+  host.id=`ny-${kind}-view-host`
+  document.body.prepend(host)
+  try{
+    style.textContent+='\n'+require('./special-page.css')
+    page.dataset.nybiz=kind
+    if(kind==='exam')require('./exam-view.js').mountExamView({host})
+    else require('./study-view.js').mountStudyView({host})
+    page.setAttribute(`data-ny-${kind}-page`,'on')
+    require('./dialogs.js').installDialogs()
+  }catch(err){
+    host.remove()
+    page.removeAttribute(`data-ny-${kind}-page`)
+    console.warn('[教务系统] 保留学校原页面',err)
+  }
+}
+
 function styleLogin(){
   const header=document.querySelector('.sl_log_top .logo_1')
   if(!header||!document.querySelector('.sl_log_rt form')||document.getElementById('ny-login-style'))return
@@ -41,7 +64,7 @@ function start(){
   if(/login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(path))return
   guardRestore()
   const page=document.documentElement
-  if(document.getElementById('njupt-miuix'))return
+  if(document.querySelector('#njupt-miuix,#ny-exam-view-host,#ny-study-view-host'))return
   const home=isHome()
   const retake=!home&&/重修报名|\/cxbm\//i.test(document.title+' '+location.pathname)
   page.toggleAttribute('data-ny-retake',retake)
@@ -49,6 +72,8 @@ function start(){
   style.textContent=colors+'\n'+skin+'\n'+pages
   ;(document.head||page).appendChild(style)
   page.setAttribute('data-nymx','on')
+  const kind=specialPage(path)
+  if(kind)return mountSpecial(kind,page,style)
   const host=document.createElement('div')
   host.id='njupt-miuix'
   const root=host.attachShadow({mode:'open'})

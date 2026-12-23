@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>考试信息查询</title><body>
+<div id="bodyContainer"><div id="yhgnPage"><div id="innerContainer">
+  <div class="row sl_add_btn"><button id="btn_dc" type="button">导出</button></div>
+  <form id="searchForm">
+    <label>学年<select id="cx_xnm"><option value="2026">2026-2027</option><option value="2025">2025-2026</option><option value="2024">2024-2025</option></select></label>
+    <label>学期<select id="cx_xqm"><option>1</option><option>2</option></select></label>
+  </form>
+  <div class="row sl_aff_btn"><button type="button" class="btn btn-primary" id="search_go">查询</button></div>
+  <div class="ui-jqgrid" id="gbox_tabGrid" style="width:1360px">
+    <div class="loading" id="load_tabGrid" style="display:none">正在请求数据...</div>
+    <div class="ui-jqgrid-view"><div class="ui-jqgrid-bdiv"><table id="tabGrid" class="ui-jqgrid-btable" style="width:1480px"><tbody></tbody></table></div></div>
+    <div class="ui-jqgrid-pager" id="pager"><select class="ui-pg-selbox"><option>15</option><option>500</option></select><input class="ui-pg-input" value="1"><span class="ui-paging-info"></span></div>
+  </div>
+</div></div></div>
+<script>
+const exams=[['算法','2027-01-06(18:30-20:30)'],['数学','2027-01-06(08:00-10:00)'],['外语','2027年2月2日（9：30-11：00）'],['实践','另行通知']]
+const rows=document.querySelector('#tabGrid tbody')
+function render(data){
+  rows.innerHTML=data.map(([name,date],id)=>`<tr class="jqgrow" id="${id+1}"><td><input type="checkbox"></td>
+    <td aria-describedby="tabGrid_kcmc">${name}</td><td aria-describedby="tabGrid_kssj">${date}</td>
+    <td aria-describedby="tabGrid_cdmc">示例教室</td><td aria-describedby="tabGrid_cdxqmc">示例校区</td>
+    <td aria-describedby="tabGrid_kch">TEST${id+1}</td><td aria-describedby="tabGrid_zwh">${id+10}</td>
+    <td aria-describedby="tabGrid_khfs" style="display:none">闭卷</td><td aria-describedby="tabGrid_ksmc">期末考试</td></tr>`).join('')
+  document.querySelector('.ui-paging-info').textContent='共 '+data.length+' 条'
+}
+render(exams)
+window.exportsOpened=0
+window.searches=0
+document.getElementById('btn_dc').onclick=()=>window.exportsOpened++
+document.getElementById('search_go').onclick=()=>{
+  window.searches++
+  const year=document.getElementById('cx_xnm').value
+  const loading=document.getElementById('load_tabGrid')
+  loading.style.display='block'
+  setTimeout(()=>{
+    render(year==='2025'?[['补考','2026-02-01(11:00-12:30)']]:year==='2024'?[]:exams)
+    loading.style.display='none'
+  },450)
+}
+</script></body></html>

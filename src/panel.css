@@ -2,13 +2,13 @@
 .desktop{--m-color-surface-container-high:var(--ny-control);--m-color-on-surface-container-high:var(--ny-sub);
 --m-color-surface-container:var(--ny-surface);--m-color-on-surface-container:var(--ny-text);--m-color-primary:var(--ny-primary);
 font:15px/1.5 "MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ny-text);background:var(--ny-bg);margin:auto}
-.week-course,.course,.course-detail,.class-name,.lesson-inner{
+.week-course,.course,.course-detail,.class-name,.lesson-inner,.mini-course{
   --base:hsl(var(--course-hue) 80% 94%);
   --accent:hsl(var(--course-hue) 69% 44%);
   --deep:hsl(var(--course-hue) 70% 25%);
 }
 @media screen and (prefers-color-scheme: dark){
-  .week-course,.course,.course-detail,.class-name,.lesson-inner{
+  .week-course,.course,.course-detail,.class-name,.lesson-inner,.mini-course{
     --base:hsl(var(--course-hue) 34% 22%);
     --accent:hsl(var(--course-hue) 78% 72%);
     --deep:hsl(var(--course-hue) 80% 88%);
