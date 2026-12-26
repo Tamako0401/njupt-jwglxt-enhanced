@@ -33016,10 +33016,141 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
   var theme_default = "/* Shared by the school DOM and the script's shadow roots. */\nhtml:is([data-nymx=on],[data-ny-login]) {\n  --ny-bg: #f5f6f9;\n  --ny-emblem: #0b3190;\n  --ny-rail: #edf0f6;\n  --ny-surface: #fff;\n  --ny-subtle: #f7f9fd;\n  --ny-control: #f0f3f8;\n  --ny-header: #edf3fc;\n  --ny-line: #e8edf5;\n  --ny-outline: #aab7cb;\n  --ny-text: #172237;\n  --ny-body: #455770;\n  --ny-sub: #62728a;\n  --ny-blue: #1666d5;\n  --ny-primary: #2168d8;\n  --ny-tint: #e7f0ff;\n  --ny-hover: #eff5ff;\n  --ny-success: #067456;\n  --ny-success-bg: #ddf7ed;\n  --ny-danger: #b63043;\n  --ny-danger-bg: #ffecee;\n  --ny-warning: #89500b;\n  --ny-warning-bg: #fff1da;\n  --ny-purple: #6747bd;\n  --ny-purple-bg: #ece5ff;\n  --ny-glass: #ffffffbd;\n  --ny-backdrop: #111e33;\n  --ny-overlay: #16294355;\n}\n\n@media screen and (prefers-color-scheme: dark) {\n  html:is([data-nymx=on],[data-ny-login]) {\n    color-scheme: dark;\n    --ny-bg: #121316;\n    --ny-emblem: #fff;\n    --ny-rail: #1b1d23;\n    --ny-surface: #22242a;\n    --ny-subtle: #1c1e24;\n    --ny-control: #30343e;\n    --ny-header: #2b303b;\n    --ny-line: #3a414e;\n    --ny-outline: #8795aa;\n    --ny-text: #f4f6fb;\n    --ny-body: #ced7e6;\n    --ny-sub: #b0bbce;\n    --ny-blue: #91c1ff;\n    --ny-tint: #21395c;\n    --ny-hover: #2b374b;\n    --ny-success: #73e3bf;\n    --ny-success-bg: #163e35;\n    --ny-danger: #ff9ba8;\n    --ny-danger-bg: #482730;\n    --ny-warning: #ffcb80;\n    --ny-warning-bg: #45321e;\n    --ny-purple: #c7b0ff;\n    --ny-purple-bg: #382d53;\n    --ny-glass: #171d29bd;\n    --ny-backdrop: #02050a;\n    --ny-overlay: #02050a99;\n    background-color: var(--ny-bg);\n  }\n\n  /* Bootstrap, jqGrid and Chosen also supply their own light surfaces. */\n  html[data-nymx=on] :is(.panel,.panel-body,.modal-content,.modal-body,.ui-dialog-content,\n    .layui-layer-content,.well,.list-group-item,.ui-widget-content,.ui-widget-header,.tab-content,\n    .chosen-results,.select2-results,.dropdown-menu,.ui-datepicker,.popover-content) {\n    color: var(--ny-text);\n    background-color: var(--ny-surface);\n    border-color: var(--ny-line);\n  }\n  html[data-nymx=on] :is(.form-control,.input-group-addon,.chosen-single,.chosen-search input,\n    .select2-selection,.ui-pg-selbox,.ui-pg-input) {\n    color: var(--ny-text);\n    background-color: var(--ny-control);\n    border-color: var(--ny-line);\n  }\n  html[data-nymx=on] :is(.chosen-container,.select2-container) :is(.chosen-single,.chosen-drop,.select2-selection__rendered) {\n    color: var(--ny-text);\n    background-image: none;\n    text-shadow: none;\n  }\n  html[data-nymx=on] :is(.table-striped>tbody>tr:nth-of-type(odd),.ui-jqgrid .ui-priority-secondary) {\n    background-color: var(--ny-subtle);\n  }\n  html[data-nymx=on] :is(.table-hover>tbody>tr:hover,.ui-state-hover) {\n    background-color: var(--ny-hover);\n  }\n  html[data-nymx=on] :is(.ui-jqgrid tr.jqgrow,.form-group label,.table td) {\n    color: inherit;\n  }\n  html[data-nymx=on] :is(a:not(.btn,.label),.text-primary,.text-info) {color:var(--ny-blue)}\n  html[data-nymx=on] :is(.text-muted,.help-block) {color:var(--ny-sub)}\n  html[data-nymx=on] :is(input,textarea)::placeholder {color:var(--ny-sub)!important}\n  html[data-nymx=on] :is(.text-danger,.red,.has-error .help-block) {color:var(--ny-danger)}\n  html[data-nymx=on] .text-success {color:var(--ny-success)}\n  html[data-nymx=on] .text-warning {color:var(--ny-warning)}\n  html[data-nymx=on] :is(.table tr,.table td,.table th,.alert).success,\n  html[data-nymx=on] :is(.table tr.success>td,.alert-success) {\n    background-color: var(--ny-success-bg);\n    color: var(--ny-success);\n  }\n  html[data-nymx=on] :is(.table tr,.table td,.table th,.alert).danger,\n  html[data-nymx=on] :is(.table tr.danger>td,.alert-danger) {\n    background-color: var(--ny-danger-bg);\n    color: var(--ny-danger);\n  }\n  html[data-nymx=on] :is(.table tr,.table td,.table th,.alert).warning,\n  html[data-nymx=on] :is(.table tr.warning>td,.alert-warning) {\n    background-color: var(--ny-warning-bg);\n    color: var(--ny-warning);\n  }\n  html[data-nymx=on] :is(.table tr,.table td,.table th,.alert).info,\n  html[data-nymx=on] :is(.table tr.info>td,.alert-info) {\n    background-color: var(--ny-tint);\n    color: var(--ny-blue);\n  }\n\n  html[data-nymx=on] :is(.breadcrumb,.popover,.popover-title,pre,.progress,.ui-menu,.ui-tooltip) {\n    background:var(--ny-control);color:var(--ny-text);border-color:var(--ny-line);\n  }\n  html[data-nymx=on] :is(.breadcrumb>.active,.dropdown-header),html[data-nymx=on] .breadcrumb>li+li::before {color:var(--ny-sub)}\n  html[data-nymx=on] :is(hr,.pagination>li>a,.pagination>li>span,.alert) {border-color:var(--ny-line)}\n  html[data-nymx=on] .dropdown-menu .divider {background:var(--ny-line)}\n  html[data-nymx=on] :is(.badge,.progress-bar) {background:var(--ny-primary);color:white}\n  html[data-nymx=on] :is(.progress-bar-success,.label-success) {background:var(--ny-success-bg);color:var(--ny-success)}\n  html[data-nymx=on] :is(.progress-bar-danger,.label-danger) {background:var(--ny-danger-bg);color:var(--ny-danger)}\n  html[data-nymx=on] :is(.btn-warning,.progress-bar-warning,.label-warning,mark) {\n    background:var(--ny-warning-bg);color:var(--ny-warning);\n  }\n  html[data-nymx=on] .has-error :is(.help-block,.control-label,.form-control-feedback) {color:var(--ny-danger)!important}\n  html[data-nymx=on] .has-error :is(.form-control,.input-group-addon) {border-color:var(--ny-danger)}\n  html[data-nymx=on] :is(.dropdown-menu>li>a,.chosen-results li,.select2-results__option) {color:var(--ny-text)}\n  html[data-nymx=on] :is(.dropdown-menu>.active>a,.list-group-item.active,.btn-default.active,.btn-default:active,\n    .chosen-container .chosen-results li.highlighted,.select2-container .select2-results__option--highlighted[aria-selected],\n    .select2-container .select2-results__option--highlighted.select2-results__option--selectable,.ui-menu .ui-state-active) {\n    background:var(--ny-primary);color:white;border-color:var(--ny-primary);text-shadow:none;\n  }\n  html[data-nymx=on] :is(.dropdown-menu>li:not(.disabled)>a:is(:hover,:focus),.nav-tabs>li>a:hover,\n    .chosen-container-multi .chosen-choices li.search-choice,.select2-container .select2-selection__choice,\n    .select2-container .select2-results__option:is([aria-selected=true],.select2-results__option--selected):not(.select2-results__option--highlighted)) {\n    color:var(--ny-blue);background:var(--ny-tint);border-color:var(--ny-line);box-shadow:none;\n  }\n  html[data-nymx=on] :is(.select2-selection__choice__remove,.select2-selection__placeholder,\n    .chosen-container .chosen-results .no-results,.chosen-container .chosen-results li.disabled-result,\n    .select2-container .select2-results__option[aria-disabled=true],.dropdown-menu>.disabled>a) {\n    color:var(--ny-sub);background:transparent;\n  }\n  html[data-nymx=on] .chosen-container .chosen-choices {background-image:none}\n  html[data-nymx=on] .chosen-container .chosen-choices li.search-field input[type=text] {color:var(--ny-text)!important}\n  html[data-nymx=on] .chosen-container .chosen-results li.active-result em {background:var(--ny-warning-bg);color:var(--ny-warning)}\n  html[data-nymx=on] :is(.chosen-single div b,.search-choice-close,.ui-datepicker .ui-icon) {filter:brightness(2)}\n  html[data-nymx=on] .pagination>.disabled>:is(a,span) {opacity:.6}\n\n  /* Calendars can be appended directly to the body after opening a form. */\n  html[data-nymx=on] :is(.datepicker,.daterangepicker,.daterangepicker .calendar-table,.layui-laydate,\n    .layui-laydate .layui-laydate-list,.ui-datepicker .ui-widget-header) {\n    background:var(--ny-surface);border-color:var(--ny-line);color:var(--ny-text);\n  }\n  html[data-nymx=on] :is(.ui-datepicker .ui-state-default,.datepicker td.day,.layui-laydate td,\n    .layui-laydate-header :is(i,span),.layui-laydate-footer span) {\n    background:var(--ny-surface);border-color:var(--ny-line);color:var(--ny-text);text-shadow:none;\n  }\n  html[data-nymx=on] :is(.datepicker td:is(.old,.new,.disabled),.layui-laydate td:is(.laydate-day-prev,.laydate-day-next)) {\n    color:var(--ny-sub);opacity:.7;\n  }\n  html[data-nymx=on] :is(.datepicker td.today,.ui-datepicker .ui-state-highlight) {\n    background:var(--ny-warning-bg);color:var(--ny-warning);\n  }\n  html[data-nymx=on] :is(.ui-datepicker .ui-state-hover,.datepicker td.day:not(.disabled):hover,\n    .datepicker td.range,.datepicker td span:hover,.daterangepicker td.in-range,.daterangepicker td.available:hover,\n    .layui-laydate td:hover,.layui-laydate-list li:hover) {\n    background:var(--ny-tint)!important;color:var(--ny-blue)!important;\n  }\n  html[data-nymx=on] :is(.ui-datepicker .ui-state-active,.datepicker td:is(.active,.selected),\n    .datepicker td span.active,.layui-laydate .layui-this,.daterangepicker td.active) {\n    background:var(--ny-primary)!important;color:white!important;text-shadow:none;\n  }\n}\n";
 
   // src/login.css
-  var login_default = '@media screen {\n  html[data-ny-login] body {\n    min-width:0!important;\n    min-height:100dvh;\n    box-sizing:border-box;\n    padding:clamp(28px,14vh,165px) 16px 24px!important;\n    background:radial-gradient(ellipse at top,var(--ny-tint),transparent 70%),var(--ny-bg)!important;\n    color:var(--ny-text);\n    font:15px/1.55 MiSans,"Microsoft YaHei",system-ui,sans-serif;\n  }\n  html[data-ny-login] .container_1170 {\n    width:min(100%,1040px)!important;\n    min-width:0!important;\n    padding:0;\n  }\n  /* Only collapse the stock software illustration. School announcements can occupy this column. */\n  .container_1170:has(.sl_log_lf>img:only-child[src*="login_bg_pic.jpg"]) .sl_log_lf {display:none}\n  html[data-ny-login] .container_1170:not(:has(.sl_log_lf)),\n  html[data-ny-login] .container_1170:has(.sl_log_lf>img:only-child[src*="login_bg_pic.jpg"]) {\n    max-width:424px;\n  }\n  .sl_log_top {margin:0 0 24px}\n  .sl_log_top .logo_1 {\n    display:flex;align-items:center;gap:14px;padding:0;\n    font:650 26px/1.3 MiSans,"Microsoft YaHei",system-ui,sans-serif;\n    color:var(--ny-text);\n  }\n  .sl_log_top .ny-emblem {width:50px;flex:none;color:var(--ny-emblem)}\n  .sl_log_top .ny-emblem svg {display:block;width:100%;height:auto}\n  .sl_log_top a,.sl_log_rt a {color:var(--ny-blue)}\n  .sl_log_bor4 {\n    display:flex;align-items:center;margin:0;\n    background:var(--ny-surface);border:1px solid var(--ny-line);border-radius:26px;\n    box-shadow:0 14px 48px #0c244411;\n  }\n  .sl_log_rt {flex:1;float:none;min-width:0;width:auto;padding:0}\n  .sl_log_rt form {\n    padding:clamp(22px,5vw,36px);height:auto!important;\n    border-radius:inherit;background:transparent;\n  }\n  .sl_log_rt .tab-content,.sl_log_rt .tab-pane {background:transparent;border:0}\n  .sl_log_rt h5 {font:600 20px/1.5 MiSans,"Microsoft YaHei",system-ui,sans-serif;margin:0 0 22px;color:var(--ny-text)}\n  .sl_log_rt .form-group {margin:0 0 16px!important;padding:0}\n  .sl_log_rt .form-group:last-child {margin-bottom:0!important}\n  .sl_log_rt .input-group {\n    width:100%;border-radius:15px;background:var(--ny-control);\n    box-shadow:inset 0 0 0 1px var(--ny-line);\n  }\n  .sl_log_rt .input-group:focus-within {outline:2px solid var(--ny-blue)}\n  .sl_log_rt .form-control,.sl_log_rt .input-group-addon {\n    height:50px;border:none;background:transparent;color:var(--ny-text);font-size:16px;box-shadow:none;\n  }\n  .sl_log_rt .input-group-addon {padding:0 4px 0 16px}\n  .sl_log_rt .form-control::placeholder {color:var(--ny-sub)!important;opacity:1}\n  .sl_log_rt .input-group-addon img[src*="/log_ic0"] {filter:invert(1) brightness(6) invert(1);mix-blend-mode:multiply}\n  .sl_log_rt .form-control:autofill {\n    -webkit-text-fill-color:var(--ny-text);box-shadow:inset 0 0 0 60px var(--ny-control);\n  }\n  .sl_log_rt .btn {\n    min-height:48px;border:0;border-radius:15px;\n    background:var(--ny-tint);color:var(--ny-blue);font-size:16px;font-weight:600;\n  }\n  .sl_log_rt :is(#dl,.btn-primary) {background:var(--ny-primary);color:white}\n  .sl_log_rt .btn:enabled:hover {filter:brightness(1.08)}\n  .sl_log_rt :is(a,.btn):focus-visible {outline:2px solid var(--ny-blue);outline-offset:3px}\n  .sl_log_rt :is(.sl_danger,.sl_warning) {\n    padding:10px 14px;margin:0 0 16px;border:0;border-radius:12px;font-size:14px;\n    color:var(--ny-danger);background:var(--ny-danger-bg);overflow-wrap:anywhere;\n  }\n  .sl_log_rt .sl_warning {color:var(--ny-warning);background:var(--ny-warning-bg)}\n  .sl_log_rt :is(.sl_danger,.sl_warning) .glyphicon {color:inherit}\n  .sl_log_rt :is(#yzmDiv,.form-group:has(#yzmPic,#dlyzm)) {\n    min-width:0;max-width:100%;margin-inline:0;overflow-wrap:anywhere;\n  }\n  .sl_log_rt :is(#yzmDiv,.input-group,.form-group):not([hidden]):has(> #yzm,> #dlyzm) {\n    display:flex;align-items:center;gap:8px;flex-wrap:wrap;\n  }\n  .sl_log_rt :is(#yzm,#dlyzm) {\n    flex:1 1 96px;min-width:0;width:100%;height:48px;padding:0 12px;\n    border:1px solid var(--ny-line);border-radius:12px;background:var(--ny-control);\n    color:var(--ny-text);font-size:16px;box-sizing:border-box;\n  }\n  .sl_log_rt .input-group :is(#yzm,#dlyzm) {width:auto;max-width:100%;border:0;background:transparent}\n  .sl_log_rt :is(#yzm,#dlyzm):not(.input-group *):focus-visible {outline:2px solid var(--ny-blue);outline-offset:-2px}\n  .sl_log_rt .input-group :is(#yzm,#dlyzm):focus {outline:0;box-shadow:none}\n  .sl_log_rt #yzmPic {\n    width:auto;max-width:100%;max-height:50px;object-fit:contain;vertical-align:middle;\n    border-radius:8px;background:white;cursor:pointer;\n  }\n  .sl_log_rt .input-group-addon:has(#yzmPic) {padding:4px;width:auto}\n  .sl_log_rt .input-group:has(#yzmPic) .input-group-addon {width:auto;flex:none}\n  .sl_log_rt :is(.captcha_wrapper,.zfdun_container,.zfdun) {padding-inline:0;max-width:100%;height:auto;min-height:245px}\n  .sl_log_rt :is(.captcha_wrapper,.zfdun_container) iframe {max-width:100%}\n  .sl_log_rt .tablogin a {background:transparent;border:0;color:var(--ny-sub)}\n  .sl_log_rt .tablogin .active a {background:var(--ny-tint);color:var(--ny-blue)}\n  .sl_log_rt #qcodepc>p {color:var(--ny-text)}\n  .sl_log_rt #qcodepc>span,.sl_log_rt .tipsqrcode {color:var(--ny-sub)}\n  .sl_log_rt :is(#qrcode-img,.img-thumbnail) {max-width:100%;background:white;border-color:white}\n  .sl_log_rt #qrcode-img img {max-width:100%;height:auto}\n  html[data-ny-login] .footer {\n    position:static;margin:24px auto 0;max-width:660px;\n    font:12px/1.8 system-ui,sans-serif;color:var(--ny-sub);overflow-wrap:anywhere;text-wrap:balance;\n  }\n  @media(max-width:767px){\n    html[data-ny-login] .container_1170 {max-width:424px}\n    .sl_log_top .logo_1 {font-size:23px}\n  }\n  @media(prefers-color-scheme:dark){\n    .sl_log_rt .input-group-addon img[src*="/log_ic0"] {filter:invert(1) brightness(7);mix-blend-mode:screen}\n  }\n  @media(max-height:580px){\n    html[data-ny-login] body {padding-top:22px!important}\n  }\n}\n';
+  var login_default = '@media screen {\n  html[data-ny-login] body {\n    min-width:0!important;\n    min-height:100dvh;\n    box-sizing:border-box;\n    padding:clamp(28px,14vh,165px) 16px 24px!important;\n    background:radial-gradient(ellipse at top,var(--ny-tint),transparent 70%),var(--ny-bg)!important;\n    color:var(--ny-text);\n    font:15px/1.55 MiSans,"Microsoft YaHei",system-ui,sans-serif;\n  }\n  html[data-ny-login] .container_1170 {\n    width:min(100%,1040px)!important;\n    min-width:0!important;\n    padding:0;\n  }\n  /* Only collapse the stock software illustration. School announcements can occupy this column. */\n  .container_1170:has(.sl_log_lf>img:only-child[src*="login_bg_pic.jpg"]) .sl_log_lf {display:none}\n  html[data-ny-login] .container_1170:not(:has(.sl_log_lf)),\n  html[data-ny-login] .container_1170:has(.sl_log_lf>img:only-child[src*="login_bg_pic.jpg"]) {\n    max-width:424px;\n  }\n  .sl_log_top {margin:0 0 24px}\n  .sl_log_top .logo_1 {\n    display:flex;align-items:center;gap:14px;padding:0;\n    font:650 26px/1.3 MiSans,"Microsoft YaHei",system-ui,sans-serif;\n    color:var(--ny-text);\n  }\n  .sl_log_top .ny-emblem {width:50px;flex:none;color:var(--ny-emblem)}\n  .sl_log_top .ny-emblem svg {display:block;width:100%;height:auto}\n  .sl_log_top a,.sl_log_rt a {color:var(--ny-blue)}\n  .sl_log_bor4 {\n    display:flex;align-items:center;margin:0;\n    background:var(--ny-surface);border:1px solid var(--ny-line);border-radius:26px;\n    box-shadow:0 14px 48px #0c244411;\n  }\n  .sl_log_rt {flex:1;float:none;min-width:0;width:auto;padding:0}\n  .sl_log_rt form {\n    padding:clamp(22px,5vw,36px);height:auto!important;\n    border-radius:inherit;background:transparent;\n  }\n  .sl_log_rt .tab-content,.sl_log_rt .tab-pane {background:transparent;border:0}\n  .sl_log_rt h5 {font:600 20px/1.5 MiSans,"Microsoft YaHei",system-ui,sans-serif;margin:0 0 22px;color:var(--ny-text)}\n  .sl_log_rt .form-group {margin:0 0 16px!important;padding:0}\n  .sl_log_rt .form-group:last-child {margin-bottom:0!important}\n  .sl_log_rt .input-group {\n    width:100%;border-radius:15px;background:var(--ny-control);\n    box-shadow:inset 0 0 0 1px var(--ny-line);\n  }\n  .sl_log_rt .input-group:focus-within {outline:2px solid var(--ny-blue)}\n  .sl_log_rt .form-control,.sl_log_rt .input-group-addon {\n    height:50px;border:none;background:transparent;color:var(--ny-text);font-size:16px;box-shadow:none;\n  }\n  .sl_log_rt .input-group .form-control:first-child {border-top-left-radius:15px;border-bottom-left-radius:15px}\n  .sl_log_rt .input-group .form-control:last-child {border-top-right-radius:15px;border-bottom-right-radius:15px}\n  .sl_log_rt .input-group-addon {padding:0 4px 0 16px}\n  .sl_log_rt .form-control::placeholder {color:var(--ny-sub)!important;opacity:1}\n  .sl_log_rt .input-group-addon img[src*="/log_ic0"] {filter:invert(1) brightness(6) invert(1);mix-blend-mode:multiply}\n  .sl_log_rt .form-control:autofill {\n    -webkit-text-fill-color:var(--ny-text);caret-color:var(--ny-text);filter:none;\n    box-shadow:inset 0 1px 0 var(--ny-line),inset 0 -1px 0 var(--ny-line),inset -1px 0 0 var(--ny-line),inset 0 0 0 60px var(--ny-control);\n  }\n  .sl_log_rt .form-control:first-child:autofill {\n    box-shadow:inset 0 0 0 1px var(--ny-line),inset 0 0 0 60px var(--ny-control);\n  }\n  .sl_log_rt .btn {\n    min-height:48px;border:0;border-radius:15px;\n    background:var(--ny-tint);color:var(--ny-blue);font-size:16px;font-weight:600;\n  }\n  .sl_log_rt :is(#dl,.btn-primary) {background:var(--ny-primary);color:white}\n  .sl_log_rt .btn:enabled:hover {filter:brightness(1.08)}\n  .sl_log_rt :is(a,.btn):focus-visible {outline:2px solid var(--ny-blue);outline-offset:3px}\n  .sl_log_rt :is(.sl_danger,.sl_warning) {\n    padding:10px 14px;margin:0 0 16px;border:0;border-radius:12px;font-size:14px;\n    color:var(--ny-danger);background:var(--ny-danger-bg);overflow-wrap:anywhere;\n  }\n  .sl_log_rt .sl_warning {color:var(--ny-warning);background:var(--ny-warning-bg)}\n  .sl_log_rt :is(.sl_danger,.sl_warning) .glyphicon {color:inherit}\n  .sl_log_rt :is(#yzmDiv,.form-group:has(#yzmPic,#dlyzm)) {\n    min-width:0;max-width:100%;margin-inline:0;overflow-wrap:anywhere;\n  }\n  .sl_log_rt :is(#yzmDiv,.input-group,.form-group):not([hidden]):has(> #yzm,> #dlyzm) {\n    display:flex;align-items:center;gap:8px;flex-wrap:wrap;\n  }\n  .sl_log_rt :is(#yzm,#dlyzm) {\n    flex:1 1 96px;min-width:0;width:100%;height:48px;padding:0 12px;\n    border:1px solid var(--ny-line);border-radius:12px;background:var(--ny-control);\n    color:var(--ny-text);font-size:16px;box-sizing:border-box;\n  }\n  .sl_log_rt .input-group :is(#yzm,#dlyzm) {width:auto;max-width:100%;border:0;background:transparent}\n  .sl_log_rt :is(#yzm,#dlyzm):not(.input-group *):focus-visible {outline:2px solid var(--ny-blue);outline-offset:-2px}\n  .sl_log_rt .input-group :is(#yzm,#dlyzm):focus {outline:0;box-shadow:none}\n  .sl_log_rt #yzmPic {\n    width:auto;max-width:100%;max-height:50px;object-fit:contain;vertical-align:middle;\n    border-radius:8px;background:white;cursor:pointer;\n  }\n  .sl_log_rt .input-group-addon:has(#yzmPic) {padding:4px;width:auto}\n  .sl_log_rt .input-group:has(#yzmPic) .input-group-addon {width:auto;flex:none}\n  .sl_log_rt :is(.captcha_wrapper,.zfdun_container,.zfdun) {padding-inline:0;max-width:100%;height:auto;min-height:245px}\n  .sl_log_rt :is(.captcha_wrapper,.zfdun_container) iframe {max-width:100%}\n  .sl_log_rt .tablogin a {background:transparent;border:0;color:var(--ny-sub)}\n  .sl_log_rt .tablogin .active a {background:var(--ny-tint);color:var(--ny-blue)}\n  .sl_log_rt #qcodepc>p {color:var(--ny-text)}\n  .sl_log_rt #qcodepc>span,.sl_log_rt .tipsqrcode {color:var(--ny-sub)}\n  .sl_log_rt :is(#qrcode-img,.img-thumbnail) {max-width:100%;background:white;border-color:white}\n  .sl_log_rt #qrcode-img img {max-width:100%;height:auto}\n  html[data-ny-login] .footer {\n    position:static;margin:24px auto 0;max-width:660px;\n    font:12px/1.8 system-ui,sans-serif;color:var(--ny-sub);overflow-wrap:anywhere;text-wrap:balance;\n  }\n  @media(max-width:767px){\n    html[data-ny-login] .container_1170 {max-width:424px}\n    .sl_log_top .logo_1 {font-size:23px}\n  }\n  @media(prefers-color-scheme:dark){\n    .sl_log_rt .input-group-addon img[src*="/log_ic0"] {filter:invert(1) brightness(7);mix-blend-mode:screen}\n  }\n  @media(max-height:580px){\n    html[data-ny-login] body {padding-top:22px!important}\n  }\n}\n';
 
-  // src/main.js
+  // src/login.js
   init_njupt();
+  var wiredForms = /* @__PURE__ */ new WeakSet();
+  var trapTimer = 0;
+  function isLoginPath(path) {
+    return /^\/xtgl\/login_slogin\.html(?:;[^/]*)?\/?$/i.test(path);
+  }
+  __name(isLoginPath, "isLoginPath");
+  function isDecoyInput(input) {
+    if (input.getAttribute("name") || input.getAttribute("id")) return false;
+    if (input.classList.contains("form-control")) return false;
+    if (!/^(?:text|password)$/i.test(input.type)) return false;
+    return input.hidden || input.matches(".hide,.hidden") || input.style.display === "none" || input.style.visibility === "hidden";
+  }
+  __name(isDecoyInput, "isDecoyInput");
+  function releaseSchoolKeyTrap() {
+    try {
+      const page2 = typeof unsafeWindow === "undefined" ? window : unsafeWindow;
+      const jq = page2.jQuery;
+      if (typeof jq !== "function") return;
+      jq("#yhm,#mm,#yzm").off?.("keydown");
+      jq(page2.document).off?.("keydown.data-api");
+    } catch {
+    }
+  }
+  __name(releaseSchoolKeyTrap, "releaseSchoolKeyTrap");
+  function scheduleKeyTrapRelease() {
+    releaseSchoolKeyTrap();
+    if (trapTimer) return;
+    trapTimer = window.setTimeout(() => {
+      trapTimer = 0;
+      releaseSchoolKeyTrap();
+    }, 0);
+  }
+  __name(scheduleKeyTrapRelease, "scheduleKeyTrapRelease");
+  function wireEnterSubmit(form) {
+    if (wiredForms.has(form)) return;
+    wiredForms.add(form);
+    form.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.defaultPrevented || e.isComposing) return;
+      if (e.target?.nodeType === 1 && e.target.matches("#yhm,#mm,#yzm")) {
+        const submit = form.querySelector("#dl");
+        if (submit && !submit.disabled) {
+          e.preventDefault();
+          submit.click();
+        }
+      }
+    });
+  }
+  __name(wireEnterSubmit, "wireEnterSubmit");
+  function repairAutofill(form) {
+    if (form.getAttribute("autocomplete") === "off") form.removeAttribute("autocomplete");
+    for (const input of form.querySelectorAll("input")) {
+      if (isDecoyInput(input)) input.remove();
+    }
+    const hidMm = form.querySelector("input#hidMm");
+    if (hidMm) {
+      if (hidMm.type !== "hidden") hidMm.type = "hidden";
+      if (hidMm.hasAttribute("autocomplete")) hidMm.removeAttribute("autocomplete");
+      if (hidMm.style.display) hidMm.style.removeProperty("display");
+    }
+    const user = form.querySelector("input#yhm,input[name=yhm]:not([type=hidden])");
+    if (user) {
+      if (user.getAttribute("autocomplete") !== "username") user.setAttribute("autocomplete", "username");
+      if (!user.hasAttribute("autocapitalize")) user.setAttribute("autocapitalize", "none");
+      if (!user.hasAttribute("spellcheck")) user.setAttribute("spellcheck", "false");
+      if (!user.hasAttribute("aria-label")) user.setAttribute("aria-label", user.getAttribute("placeholder") || "用户名");
+    }
+    const pass = form.querySelector("input#mm,input[name=mm]:not(#hidMm,[type=hidden])");
+    if (pass) {
+      if (pass.hasAttribute("onfocus")) pass.removeAttribute("onfocus");
+      try {
+        if (pass.onfocus) pass.onfocus = null;
+      } catch {
+      }
+      if (pass.type !== "password") pass.type = "password";
+      if (pass.getAttribute("autocomplete") !== "current-password") pass.setAttribute("autocomplete", "current-password");
+      if (!pass.hasAttribute("aria-label")) pass.setAttribute("aria-label", pass.getAttribute("placeholder") || "密码");
+    }
+    for (const captcha of form.querySelectorAll("input#yzm,input#dlyzm,input[name=yzm]:not([type=hidden])")) {
+      if (captcha.getAttribute("autocomplete") !== "off") captcha.setAttribute("autocomplete", "off");
+    }
+    wireEnterSubmit(form);
+  }
+  __name(repairAutofill, "repairAutofill");
+  function styleLogin() {
+    if (document.contentType && !/html/i.test(document.contentType)) return;
+    const header = document.querySelector(".sl_log_top .logo_1");
+    const form = document.querySelector(".sl_log_rt form");
+    if (!header || !form) return;
+    if (!document.getElementById("ny-login-style")) {
+      const style = document.createElement("style");
+      style.id = "ny-login-style";
+      style.textContent = theme_default + "\n" + login_default;
+      (document.head || document.documentElement).append(style);
+      document.documentElement.setAttribute("data-ny-login", "");
+    }
+    if (document.body?.style.display === "none") {
+      const appView = document.querySelector("#ydappsfbldlzt")?.value === "1" && /zfsoft/i.test(navigator.userAgent);
+      if (!appView) document.body.style.removeProperty("display");
+    }
+    const logo = header.querySelector("img");
+    const title = header.querySelector("#xtmc");
+    if (logo) {
+      const badge = document.createElement("span");
+      badge.className = "ny-emblem";
+      badge.setAttribute("role", "img");
+      badge.setAttribute("aria-label", "南京邮电大学");
+      badge.innerHTML = njupt_default;
+      logo.replaceWith(badge);
+    }
+    if (title && title.textContent !== "教务系统") title.textContent = "教务系统";
+    repairAutofill(form);
+    if (document.readyState !== "loading") scheduleKeyTrapRelease();
+  }
+  __name(styleLogin, "styleLogin");
+  function installLoginEarly() {
+    styleLogin();
+    if (document.readyState === "loading") {
+      const observer2 = new MutationObserver(() => styleLogin());
+      observer2.observe(document, { childList: true, subtree: true });
+      const settle = /* @__PURE__ */ __name(() => {
+        styleLogin();
+        scheduleKeyTrapRelease();
+      }, "settle");
+      document.addEventListener("DOMContentLoaded", settle, { once: true });
+      window.addEventListener("load", () => {
+        observer2.disconnect();
+        settle();
+      }, { once: true });
+    }
+  }
+  __name(installLoginEarly, "installLoginEarly");
 
   // src/school.css
   var school_default = '@media screen {\nhtml[data-nymx=on] [data-nyapps]{background:var(--ny-surface);border-radius:22px!important;box-shadow:0 4px 20px #2337540a!important}\nhtml[data-nymx=on] [data-nyapps] :is(h2,h3,h4,h5,.title,.panel-title){font-weight:600;color:var(--ny-text)}\nhtml[data-nymx=on] [data-nyapps] li a{border-radius:16px!important}\nhtml[data-nymx=on] [data-nyapps] li a:is(:hover,:focus-visible){background-color:var(--ny-tint)!important;color:var(--ny-blue)!important;text-decoration:none}\nhtml[data-nymx=on] [data-nyapps] li a img{border-radius:30%}\nhtml[data-nymx=on] body:is(.body-container,.body_main,.body_main_content,.body-content,.body_box,.body_jw,.body-main,.body_container),\nhtml[data-nymx=on][data-nyhome] body {background:var(--ny-bg)!important;color:var(--ny-text)}\nhtml[data-nymx=on] :is(body,.btn,.form-control,.ui-jqgrid,.ui-widget,.modal-content,.navbar,.panel,.dropdown-menu,.form-group,.table){\n font-family:"MiSans","HarmonyOS Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif!important\n}\nhtml[data-nymx=on] :is(.panel,.modal-content,.ui-dialog,.popover,.bootstrap-dialog .modal-content,.sl_mod,.searchbox,.tab-content.panel-body){\n background-color:var(--ny-surface);border-radius:18px!important;border-color:var(--ny-line)!important;box-shadow:0 3px 14px #22365206!important\n}\nhtml[data-nymx=on] :is(.panel-default,.panel-info,.panel-primary)>.panel-heading,\nhtml[data-nymx=on] :is(.modal-header,.ui-dialog-titlebar,.sl_mod .sl_title){\n background:var(--ny-surface)!important;border-color:var(--ny-line)!important;color:var(--ny-text)!important;border-radius:18px 18px 0 0!important\n}\nhtml[data-nymx=on] :is(.panel-title,.modal-title,.panel-heading h3,.ui-dialog-title){font-weight:600;color:var(--ny-text)!important}\nhtml[data-nymx=on] :is(.panel-footer,.modal-footer){border-radius:0 0 18px 18px;background:var(--ny-surface);border-color:var(--ny-line)}\nhtml[data-nymx=on] :is(.navbar-default,.navbar_index,.navbar-nav,.navbar-header,.navbar-collapse,.navbar-static-top,.top2){\n border-color:transparent!important;box-shadow:none!important\n}\nhtml[data-nymx=on][data-nyhome] body>.navbar.navbar-default:first-of-type{\n background:linear-gradient(108deg,#165ded,#3482ff 62%,#55a1ff)!important;color:#fff!important\n}\nhtml[data-nymx=on][data-nyhome] body>.navbar.navbar-default:first-of-type :is(.navbar-brand,.navbar-brand span,.navbar-brand a){color:white!important;font-weight:600}\nhtml[data-nymx=on] :is(.navbar-nav,.nav_ul,#cdNav):not(.navbar-right)>li:is(.dropdown,:has(.dropdown-menu))>a{\n color:var(--ny-text)!important;background:var(--ny-surface)!important;font-weight:500;border-radius:14px!important\n}\nhtml[data-nymx=on] :is(.navbar-nav,.nav_ul,#cdNav):not(.navbar-right)>li:is(.open,:hover)>a.dropdown-toggle,\nhtml[data-nymx=on] :is(.navbar-nav,.nav_ul,#cdNav):not(.navbar-right)>li.dropdown>a:focus{\n color:var(--ny-blue)!important;background:var(--ny-tint)!important\n}\nhtml[data-nymx=on] :is(.navbar,.nav,.navbar-nav,#cdNav,.btn-group) .dropdown-menu{\n background:var(--ny-surface)!important;padding:7px;border:1px solid var(--ny-line)!important;border-radius:16px!important;box-shadow:0 10px 35px #2337541c!important\n}\nhtml[data-nymx=on] :is(.navbar,.nav,.navbar-nav,#cdNav) .dropdown-menu>li:not(.disabled,.active)>a{\n border-radius:11px;color:var(--ny-text);padding:9px 14px;background-color:transparent\n}\nhtml[data-nymx=on] :is(.navbar,.nav,.navbar-nav,#cdNav) .dropdown-menu>li:not(.disabled)>a:is(:hover,:focus){\n background:var(--ny-tint)!important;color:var(--ny-blue)!important\n}\nhtml[data-nymx=on][data-nyhome] :is(.index_grxx,.index_wdyy,.index_rctx,.index_xl,.index_gg,.index_kbcx,.index_news,.index_card,.index-box,.index_box,.index_panel,.index-panel,.content-box,.con-box,.index_zx,.index_xx,.index_kb,.index_tzgg,.index_ks,.index_xxts,.index_wdyy ul li a:hover,.index_wdyy .title,.index_content .panel){\n border-radius:19px!important;border-color:var(--ny-line)!important;box-shadow:0 3px 16px #1f365908\n}\nhtml[data-nymx=on][data-nyhome] :is(.index_wdyy,.index_grxx,.index-box,.index_box,.index_card,.index_panel,.index-panel,.index_content,.panel) a:hover{color:var(--ny-blue)}\nhtml[data-nymx=on][data-nyhome] :is(.footer,.footer_jw,.footer_index){background:var(--ny-rail)!important;color:var(--ny-sub)!important}\nhtml[data-nymx=on][data-nyhome] :is(.footer,.footer_jw,.footer_index) :is(p,a,span){color:var(--ny-sub)!important}\nhtml[data-nymx=on] :is(.btn,.ui-button,.pagination>li>a,.pagination>li>span){border-radius:11px!important;box-shadow:none!important;text-shadow:none!important}\nhtml[data-nymx=on] :is(.btn-primary,.pagination>.active>a,.pagination>.active>span){\n background:var(--ny-primary)!important;color:white!important;border-color:var(--ny-primary)!important\n}\nhtml[data-nymx=on] .btn-primary:not(:disabled):hover{background:#135dd2!important}\nhtml[data-nymx=on] .btn-default:not(.active,.disabled,:disabled){\n color:var(--ny-body)!important;border-color:var(--ny-line)!important;background:var(--ny-control)!important\n}\nhtml[data-nymx=on] .btn-default:not(.disabled,:disabled):hover{color:var(--ny-blue)!important;background:var(--ny-tint)!important}\nhtml[data-nymx=on] :is(.form-control,.chosen-container-single .chosen-single,.select2-selection,.input-group-addon,.chosen-container-multi .chosen-choices){\n border-radius:10px!important;box-shadow:none!important\n}\nhtml[data-nymx=on] :is(.form-control,.select2-selection,.chosen-single):not(:disabled,[readonly],.error,.is-invalid,.has-error *){\n border-color:var(--ny-line);background-color:var(--ny-subtle)\n}\nhtml[data-nymx=on] .form-control:not(.has-error *):focus{border-color:var(--ny-blue);box-shadow:0 0 0 2px #3482ff22!important}\nhtml[data-nymx=on] input:is([type=checkbox],[type=radio]){accent-color:var(--ny-blue)}\nhtml[data-nymx=on] :is(.ui-jqgrid,.ui-jqgrid .ui-jqgrid-pager,.ui-jqgrid .ui-jqgrid-hdiv,.table-bordered,.table-bordered>tbody>tr>td,.table-bordered>thead>tr>th,.ui-jqgrid .ui-jqgrid-htable th,.ui-jqgrid tr.jqgrow td){border-color:var(--ny-line)!important}\nhtml[data-nymx=on] :is(.table,.ui-jqgrid-htable)>thead>tr>th:not([style*="background"],.danger,.warning,.success),\nhtml[data-nymx=on] :is(.ui-jqgrid .ui-jqgrid-hdiv,.ui-jqgrid .ui-jqgrid-pager){\n background:var(--ny-header)!important;color:var(--ny-body)!important;font-weight:500\n}\nhtml[data-nymx=on] :is(.ui-jqgrid tr.ui-state-highlight,.ui-jqgrid tr.ui-state-hover){background:var(--ny-tint)!important;color:var(--ny-blue)!important}\nhtml[data-nymx=on] :is(#table1,#kbtable,.timetable,.kbtable) .kbcontent{border-radius:10px;line-height:1.55}\nhtml[data-nymx=on] .nav-tabs>li>a{border-radius:11px 11px 0 0}\nhtml[data-nymx=on] .nav-tabs>li.active>a{color:var(--ny-blue);font-weight:600}\n}\n';
@@ -33069,32 +33200,11 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
     }
   }
   __name(mountSpecial, "mountSpecial");
-  function styleLogin() {
-    const header = document.querySelector(".sl_log_top .logo_1");
-    if (!header || !document.querySelector(".sl_log_rt form") || document.getElementById("ny-login-style")) return;
-    const style = document.createElement("style");
-    style.id = "ny-login-style";
-    style.textContent = theme_default + "\n" + login_default;
-    document.head.append(style);
-    document.documentElement.setAttribute("data-ny-login", "");
-    const logo = header.querySelector("img");
-    const title = header.querySelector("#xtmc");
-    if (logo) {
-      const badge = document.createElement("span");
-      badge.className = "ny-emblem";
-      badge.setAttribute("role", "img");
-      badge.setAttribute("aria-label", "南京邮电大学");
-      badge.innerHTML = njupt_default;
-      logo.replaceWith(badge);
-    }
-    if (title) title.textContent = "教务系统";
-  }
-  __name(styleLogin, "styleLogin");
   function start() {
     if (unrelatedVPN || !document.body || !/html/i.test(document.contentType)) return;
     if (!topLevel && ["ny-week-source", "ny-gpa-source", "ny-menu-source"].includes(window.name)) return;
     const path = sitePath(location);
-    if (schoolSite && /^\/xtgl\/login_slogin\.html\/?$/i.test(path)) return styleLogin();
+    if (schoolSite && (isLoginPath(path) || path === "/" && !!document.querySelector(".sl_log_rt form"))) return styleLogin();
     if (/login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(path)) return;
     guardRestore();
     const page2 = document.documentElement;
@@ -33178,6 +33288,7 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
     keep.observe(document.body, { childList: true });
   }
   __name(start, "start");
+  if (!unrelatedVPN && schoolSite && isLoginPath(sitePath(location))) installLoginEarly();
   if (document.readyState === "loading" || !document.body) document.addEventListener("DOMContentLoaded", start, { once: true });
   else start();
   window.addEventListener("load", start, { once: true });

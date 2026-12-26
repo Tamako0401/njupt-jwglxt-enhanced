@@ -1,9 +1,8 @@
 import {guardRestore} from './prototype-guard.js'
 import {schoolSite,sitePath,unrelatedVPN} from './site.js'
+import {installLoginEarly,isLoginPath,styleLogin} from './login.js'
 
 import colors from './theme.css'
-import login from './login.css'
-import emblem from './njupt.svg'
 import skin from './school.css'
 import pages from './pages.css'
 import {scan,menuRoots} from './menu.js'
@@ -38,31 +37,11 @@ function mountSpecial(kind,page,style){
   }
 }
 
-function styleLogin(){
-  const header=document.querySelector('.sl_log_top .logo_1')
-  if(!header||!document.querySelector('.sl_log_rt form')||document.getElementById('ny-login-style'))return
-  const style=document.createElement('style')
-  style.id='ny-login-style'
-  style.textContent=colors+'\n'+login
-  document.head.append(style)
-  document.documentElement.setAttribute('data-ny-login','')
-  const logo=header.querySelector('img')
-  const title=header.querySelector('#xtmc')
-  if(logo){
-    const badge=document.createElement('span')
-    badge.className='ny-emblem'
-    badge.setAttribute('role','img')
-    badge.setAttribute('aria-label','南京邮电大学')
-    badge.innerHTML=emblem
-    logo.replaceWith(badge)
-  }
-  if(title)title.textContent='教务系统'
-}
 function start(){
   if(unrelatedVPN||!document.body||!/html/i.test(document.contentType))return
   if(!topLevel&&['ny-week-source','ny-gpa-source','ny-menu-source'].includes(window.name))return
   const path=sitePath(location)
-  if(schoolSite&&/^\/xtgl\/login_slogin\.html\/?$/i.test(path))return styleLogin()
+  if(schoolSite&&(isLoginPath(path)||path==='/'&&!!document.querySelector('.sl_log_rt form')))return styleLogin()
   if(/login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(path))return
   guardRestore()
   const page=document.documentElement
@@ -141,6 +120,7 @@ function start(){
   keep.observe(page,{childList:true})
   keep.observe(document.body,{childList:true})
 }
+if(!unrelatedVPN&&schoolSite&&isLoginPath(sitePath(location)))installLoginEarly()
 if(document.readyState==='loading'||!document.body)document.addEventListener('DOMContentLoaded',start,{once:true})
 else start()
 window.addEventListener('load',start,{once:true})

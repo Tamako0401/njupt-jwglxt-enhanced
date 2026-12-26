@@ -50,11 +50,17 @@
   .sl_log_rt .form-control,.sl_log_rt .input-group-addon {
     height:50px;border:none;background:transparent;color:var(--ny-text);font-size:16px;box-shadow:none;
   }
+  .sl_log_rt .input-group .form-control:first-child {border-top-left-radius:15px;border-bottom-left-radius:15px}
+  .sl_log_rt .input-group .form-control:last-child {border-top-right-radius:15px;border-bottom-right-radius:15px}
   .sl_log_rt .input-group-addon {padding:0 4px 0 16px}
   .sl_log_rt .form-control::placeholder {color:var(--ny-sub)!important;opacity:1}
   .sl_log_rt .input-group-addon img[src*="/log_ic0"] {filter:invert(1) brightness(6) invert(1);mix-blend-mode:multiply}
   .sl_log_rt .form-control:autofill {
-    -webkit-text-fill-color:var(--ny-text);box-shadow:inset 0 0 0 60px var(--ny-control);
+    -webkit-text-fill-color:var(--ny-text);caret-color:var(--ny-text);filter:none;
+    box-shadow:inset 0 1px 0 var(--ny-line),inset 0 -1px 0 var(--ny-line),inset -1px 0 0 var(--ny-line),inset 0 0 0 60px var(--ny-control);
+  }
+  .sl_log_rt .form-control:first-child:autofill {
+    box-shadow:inset 0 0 0 1px var(--ny-line),inset 0 0 0 60px var(--ny-control);
   }
   .sl_log_rt .btn {
     min-height:48px;border:0;border-radius:15px;
